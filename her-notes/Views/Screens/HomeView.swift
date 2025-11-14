@@ -27,6 +27,14 @@ struct HomeView: View {
     var body: some View {
         NavigationStack {
             ZStack(alignment: .bottom) {
+                // Starry Background (shows only for Starry Night theme)
+                if themeManager.currentTheme.hasAnimatedBackground {
+                    StarryBackgroundView()
+                } else {
+                    Color.background
+                        .ignoresSafeArea()
+                }
+
                 VStack(spacing: 0) {
                     // Header
                     HStack {

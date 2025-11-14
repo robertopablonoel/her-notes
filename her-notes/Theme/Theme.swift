@@ -13,6 +13,7 @@ enum ThemeType: String, CaseIterable, Identifiable {
     case mintFresh = "Mint Fresh"
     case peachyKeen = "Peachy Keen"
     case roseGold = "Rose Gold"
+    case starryNight = "Starry Night"
 
     var id: String { rawValue }
 
@@ -27,8 +28,8 @@ enum ThemeType: String, CaseIterable, Identifiable {
                 backgroundSecondary: Color(hex: "FFF0F5"),
                 backgroundTertiary: Color(hex: "FFE4EC"),
                 textPrimary: Color(hex: "2D2D2D"),
-                textSecondary: Color(hex: "9E9E9E"),
-                textTertiary: Color(hex: "BDBDBD"),
+                textSecondary: Color(hex: "6E6E6E"),  // Darker for better contrast
+                textTertiary: Color(hex: "8E8E8E"),  // Darker for better contrast
                 border: Color(hex: "F8E1E8"),
                 borderLight: Color(hex: "FCF0F4"),
                 success: Color(hex: "81C784"),
@@ -45,8 +46,8 @@ enum ThemeType: String, CaseIterable, Identifiable {
                 backgroundSecondary: Color(hex: "F5F0F8"),
                 backgroundTertiary: Color(hex: "EDE7F6"),
                 textPrimary: Color(hex: "2D2D2D"),
-                textSecondary: Color(hex: "9E9E9E"),
-                textTertiary: Color(hex: "BDBDBD"),
+                textSecondary: Color(hex: "6E6E6E"),  // Darker for better contrast
+                textTertiary: Color(hex: "8E8E8E"),  // Darker for better contrast
                 border: Color(hex: "E1BEE7"),
                 borderLight: Color(hex: "F3E5F5"),
                 success: Color(hex: "81C784"),
@@ -63,8 +64,8 @@ enum ThemeType: String, CaseIterable, Identifiable {
                 backgroundSecondary: Color(hex: "E0F2F1"),
                 backgroundTertiary: Color(hex: "B2DFDB"),
                 textPrimary: Color(hex: "2D2D2D"),
-                textSecondary: Color(hex: "9E9E9E"),
-                textTertiary: Color(hex: "BDBDBD"),
+                textSecondary: Color(hex: "6E6E6E"),  // Darker for better contrast
+                textTertiary: Color(hex: "8E8E8E"),  // Darker for better contrast
                 border: Color(hex: "B2DFDB"),
                 borderLight: Color(hex: "E0F2F1"),
                 success: Color(hex: "66BB6A"),
@@ -81,8 +82,8 @@ enum ThemeType: String, CaseIterable, Identifiable {
                 backgroundSecondary: Color(hex: "FFEBE5"),
                 backgroundTertiary: Color(hex: "FFCCBC"),
                 textPrimary: Color(hex: "2D2D2D"),
-                textSecondary: Color(hex: "9E9E9E"),
-                textTertiary: Color(hex: "BDBDBD"),
+                textSecondary: Color(hex: "6E6E6E"),  // Darker for better contrast
+                textTertiary: Color(hex: "8E8E8E"),  // Darker for better contrast
                 border: Color(hex: "FFCCBC"),
                 borderLight: Color(hex: "FFE0DB"),
                 success: Color(hex: "81C784"),
@@ -99,14 +100,32 @@ enum ThemeType: String, CaseIterable, Identifiable {
                 backgroundSecondary: Color(hex: "FFF9E6"),
                 backgroundTertiary: Color(hex: "FFE4B3"),
                 textPrimary: Color(hex: "2D2D2D"),
-                textSecondary: Color(hex: "9E9E9E"),
-                textTertiary: Color(hex: "BDBDBD"),
+                textSecondary: Color(hex: "6E6E6E"),  // Darker for better contrast
+                textTertiary: Color(hex: "8E8E8E"),  // Darker for better contrast
                 border: Color(hex: "F5E6C3"),
                 borderLight: Color(hex: "FFF9E6"),
                 success: Color(hex: "81C784"),
                 error: Color(hex: "E57373"),
                 warning: Color(hex: "FFB74D"),
                 info: Color(hex: "FFD54F")
+            )
+        case .starryNight:
+            return ThemeColors(
+                primary: Color(hex: "9D8FE8"),  // Soft periwinkle
+                primaryLight: Color(hex: "1A1A2E").opacity(0.3),  // Very transparent
+                primaryDark: Color(hex: "6B5FCD"),  // Deeper periwinkle
+                background: Color.clear,  // Transparent - stars show through
+                backgroundSecondary: Color(hex: "1A1A2E").opacity(0.85),  // More opaque for legibility
+                backgroundTertiary: Color(hex: "0F3460").opacity(0.7),  // More opaque
+                textPrimary: Color(hex: "FFFFFF"),  // Pure white
+                textSecondary: Color(hex: "E8E8F0"),  // Brighter lavender white for better contrast
+                textTertiary: Color(hex: "B0B0C8"),  // Lighter muted lavender
+                border: Color(hex: "4A4A6E").opacity(0.5),  // More visible border
+                borderLight: Color(hex: "6A6A8E").opacity(0.3),  // Slightly more visible
+                success: Color(hex: "7DCEA0"),  // Soft mint
+                error: Color(hex: "F8A7BA"),  // Soft pink
+                warning: Color(hex: "FFD88A"),  // Soft gold
+                info: Color(hex: "A8C8E8")  // Soft sky blue
             )
         }
     }
@@ -118,6 +137,7 @@ enum ThemeType: String, CaseIterable, Identifiable {
         case .mintFresh: return "🌿"
         case .peachyKeen: return "🍑"
         case .roseGold: return "✨"
+        case .starryNight: return "🌙"
         }
     }
 
@@ -128,7 +148,12 @@ enum ThemeType: String, CaseIterable, Identifiable {
         case .mintFresh: return "Fresh and calming mint greens"
         case .peachyKeen: return "Warm and cozy peachy oranges"
         case .roseGold: return "Elegant and luxurious gold tones"
+        case .starryNight: return "Mystical dark blues with celestial vibes"
         }
+    }
+
+    var hasAnimatedBackground: Bool {
+        self == .starryNight
     }
 }
 

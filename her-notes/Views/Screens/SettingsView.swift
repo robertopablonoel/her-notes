@@ -13,7 +13,16 @@ struct SettingsView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
+            ZStack {
+                // Starry Background (shows only for Starry Night theme)
+                if themeManager.currentTheme.hasAnimatedBackground {
+                    StarryBackgroundView()
+                } else {
+                    Color.background
+                        .ignoresSafeArea()
+                }
+
+                ScrollView {
                 VStack(spacing: 0) {
                     // Theme Section
                     VStack(alignment: .leading, spacing: Spacing.md) {
@@ -55,7 +64,11 @@ struct SettingsView: View {
                                 .padding(.leading, 56)
                             SettingsRow(icon: "heart.fill", title: "Made with", value: "Love")
                         }
-                        .background(Color.backgroundSecondary)
+                        .background(
+                            themeManager.currentTheme.hasAnimatedBackground
+                            ? Color(hex: "1A1A2E").opacity(0.95)  // More opaque for starry night
+                            : Color.backgroundSecondary
+                        )
                         .cornerRadius(BorderRadius.lg)
                         .padding(.horizontal, Spacing.md)
                     }
@@ -64,9 +77,10 @@ struct SettingsView: View {
                         .frame(height: Spacing.xl)
                 }
             }
-            .background(Color.background)
+            }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.large)
+            .toolbarColorScheme(themeManager.currentTheme.hasAnimatedBackground ? .dark : .light, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button(action: { dismiss() }) {
@@ -147,6 +161,7 @@ struct SettingsRow: View {
     let icon: String
     let title: String
     let value: String
+    @ObservedObject var themeManager = ThemeManager.shared
 
     var body: some View {
         HStack(spacing: Spacing.md) {

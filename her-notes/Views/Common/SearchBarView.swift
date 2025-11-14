@@ -18,9 +18,16 @@ struct SearchBarView: View {
                 .foregroundColor(.textSecondary)
                 .font(.system(size: 16))
 
-            TextField(placeholder, text: $searchText)
-                .font(Typography.body)
-                .foregroundColor(.textPrimary)
+            ZStack(alignment: .leading) {
+                if searchText.isEmpty {
+                    Text(placeholder)
+                        .font(Typography.body)
+                        .foregroundColor(.textSecondary)
+                }
+                TextField("", text: $searchText)
+                    .font(Typography.body)
+                    .foregroundColor(.textPrimary)
+            }
 
             if !searchText.isEmpty {
                 Button(action: { searchText = "" }) {

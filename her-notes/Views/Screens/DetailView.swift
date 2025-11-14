@@ -17,6 +17,14 @@ struct DetailView: View {
 
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
+            // Starry Background (shows only for Starry Night theme)
+            if themeManager.currentTheme.hasAnimatedBackground {
+                StarryBackgroundView()
+            } else {
+                Color.background
+                    .ignoresSafeArea()
+            }
+
             VStack(spacing: 0) {
                 // Custom Navigation Header
                 HStack {
