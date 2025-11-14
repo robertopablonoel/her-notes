@@ -20,12 +20,14 @@ final class ProcessingViewModel {
     var errorMessage: String?
 
     // MARK: - Enums
-    enum ProcessingStep: Int, CaseIterable {
+    enum ProcessingStep: Int, CaseIterable, Identifiable {
         case uploading = 0
         case transcribing = 1
         case analyzing = 2
         case generatingNotes = 3
         case completed = 4
+
+        var id: Int { rawValue }
 
         var title: String {
             switch self {

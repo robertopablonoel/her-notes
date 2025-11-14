@@ -6,23 +6,11 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct HomeView: View {
-    @State private var searchText = ""
-    @State private var showNewNotesSheet = false
-    @State private var showSettingsSheet = false
-    @State private var notes: [Minute] = []  // Will be populated with sample data
+    @State private var viewModel = HomeViewModel()
     @ObservedObject var themeManager = ThemeManager.shared
-
-    var filteredNotes: [Minute] {
-        if searchText.isEmpty {
-            return notes
-        } else {
-            return notes.filter { note in
-                note.title.localizedCaseInsensitiveContains(searchText)
-            }
-        }
-    }
 
     var body: some View {
         NavigationStack {
@@ -57,7 +45,7 @@ struct HomeView: View {
                         }
 
                         Button(action: {
-                            showSettingsSheet = true
+                            viewModel.showSettings()
                         }) {
                             Image(systemName: "gearshape")
                                 .foregroundColor(.textSecondary)
@@ -68,7 +56,7 @@ struct HomeView: View {
                     .padding(.vertical, Spacing.md)
 
                     // Main Content
-                    if notes.isEmpty {
+                    if !viewModel.hasMinutes {
                         EmptyStateView(
                             icon: "note.text",
                             title: "No notes yet",
@@ -77,12 +65,14 @@ struct HomeView: View {
                     } else {
                         VStack(spacing: 0) {
                             // Search Bar
-                            SearchBarView(searchText: $searchText)
+                            SearchBarView(searchText: $viewModel.searchText)
                                 .padding(.vertical, Spacing.sm)
 
                             // Create Tag Button
                             HStack {
-                                Button(action: {}) {
+                                Button(action: {
+                                    viewModel.showTagCreation()
+                                }) {
                                     HStack(spacing: Spacing.sm) {
                                         Image(systemName: "plus")
                                             .font(.system(size: 12, weight: .semibold))
@@ -103,11 +93,13 @@ struct HomeView: View {
                             // Notes List
                             ScrollView {
                                 LazyVStack(spacing: 0) {
-                                    ForEach(filteredNotes) { note in
+                                    ForEach(viewModel.filteredMinutes) { note in
                                         NavigationLink(value: note) {
                                             MinuteCardView(
                                                 minute: note,
-                                                onMenuPress: {}
+                                                onMenuPress: {
+                                                    // TODO: Show menu for delete, share, etc.
+                                                }
                                             )
                                         }
                                         .buttonStyle(PlainButtonStyle())
@@ -116,7 +108,6 @@ struct HomeView: View {
                                 .padding(.bottom, 100) // Space for button
                             }
                         }
-
                     }
                 }
 
@@ -124,7 +115,7 @@ struct HomeView: View {
                 PrimaryButtonView(
                     title: "+ New Note",
                     action: {
-                        showNewNotesSheet = true
+                        viewModel.showNewNoteSheet()
                     }
                 )
                 .padding(.bottom, Spacing.md)
@@ -132,59 +123,25 @@ struct HomeView: View {
             .navigationDestination(for: Minute.self) { note in
                 DetailView(minute: note)
             }
-            .sheet(isPresented: $showNewNotesSheet) {
+            .sheet(isPresented: $viewModel.showNewNotesSheet) {
                 NewMinutesSheet()
             }
-            .sheet(isPresented: $showSettingsSheet) {
+            .sheet(isPresented: $viewModel.showSettingsSheet) {
                 SettingsView()
             }
+            .sheet(isPresented: $viewModel.showTagCreationSheet) {
+                // TODO: Implement TagCreationSheet in Phase 5
+                Text("Tag creation coming in Phase 5")
+                    .padding()
+            }
         }
-        .onAppear {
-            loadSampleData()
+        .task {
+            await viewModel.loadMinutes()
         }
-    }
-
-    private func loadSampleData() {
-        // Sample data for testing UI
-        notes = [
-            Minute(
-                id: "1",
-                title: "Weekly Report",
-                createdAt: Date(),
-                duration: 1363,  // 22 min 43 sec
-                audioUrl: nil,
-                status: .completed,
-                processingProgress: nil,
-                notes: nil,
-                transcript: nil,
-                tags: [],
-                metadata: MinuteMetadata(
-                    recordingDate: Date(),
-                    fileSize: 1024000,
-                    source: .recording
-                )
-            ),
-            Minute(
-                id: "2",
-                title: "Team Standup",
-                createdAt: Date().addingTimeInterval(-3600),
-                duration: 900,  // 15 min
-                audioUrl: nil,
-                status: .completed,
-                processingProgress: nil,
-                notes: nil,
-                transcript: nil,
-                tags: [],
-                metadata: MinuteMetadata(
-                    recordingDate: Date(),
-                    fileSize: 512000,
-                    source: .recording
-                )
-            )
-        ]
     }
 }
 
 #Preview {
     HomeView()
+        .modelContainer(StorageService.shared.modelContainer)
 }

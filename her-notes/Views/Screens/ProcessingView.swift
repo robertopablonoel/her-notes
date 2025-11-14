@@ -8,30 +8,37 @@
 import SwiftUI
 
 struct ProcessingView: View {
+    let minute: Minute
+    let audioFileURL: URL?
+    @State private var viewModel: ProcessingViewModel
     @Environment(\.dismiss) var dismiss
-    @State private var currentStep = 1
-    @State private var progress: Double = 0.74
 
-    let steps = [
-        "Processing Audio",
-        "Transcribing",
-        "Identifying Speakers",
-        "Taking Notes",
-        "Finishing Touches"
-    ]
+    init(minute: Minute, audioFileURL: URL? = nil) {
+        self.minute = minute
+        self.audioFileURL = audioFileURL
+        _viewModel = State(initialValue: ProcessingViewModel(minute: minute))
+    }
 
     var body: some View {
         VStack(spacing: 0) {
             // Header
             HStack {
                 Spacer()
-                Text("Minutes AI")
+                Text("her-notes")
                     .font(Typography.h3)
                     .foregroundColor(.textPrimary)
                 Spacer()
             }
             .overlay(
-                Button(action: { dismiss() }) {
+                Button(action: {
+                    if viewModel.isComplete {
+                        dismiss()
+                    } else {
+                        // TODO: Show confirmation dialog
+                        viewModel.cancel()
+                        dismiss()
+                    }
+                }) {
                     Image(systemName: "xmark")
                         .foregroundColor(.textSecondary)
                         .font(.system(size: 20))
@@ -52,13 +59,13 @@ struct ProcessingView: View {
 
             // Processing Card
             VStack(alignment: .leading, spacing: Spacing.lg) {
-                ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
+                ForEach(viewModel.steps) { step in
                     ProcessingStepView(
-                        step: step,
-                        stepNumber: index + 1,
-                        isCompleted: index < currentStep - 1,
-                        isCurrent: index == currentStep - 1,
-                        progress: index == currentStep - 1 ? progress : 0
+                        step: step.title,
+                        icon: step.icon,
+                        isCompleted: step.rawValue < viewModel.currentStep.rawValue,
+                        isCurrent: step == viewModel.currentStep,
+                        progress: step == viewModel.currentStep ? viewModel.progress : 0
                     )
                 }
             }
@@ -68,22 +75,80 @@ struct ProcessingView: View {
             .shadow(color: Color.black.opacity(0.1), radius: 8, x: 0, y: 2)
             .padding(Spacing.xl)
 
-            // Helper Text
-            Text("For longer recordings, this might take a minute or two. Don't leave the page.")
-                .font(Typography.caption)
-                .foregroundColor(.textSecondary)
+            // Status Message
+            Text(viewModel.statusMessage)
+                .font(Typography.body)
+                .foregroundColor(.textPrimary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, Spacing.xl)
+
+            // Helper Text
+            if viewModel.isProcessing {
+                Text("For longer recordings, this might take a minute or two. Don't leave the page.")
+                    .font(Typography.caption)
+                    .foregroundColor(.textSecondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, Spacing.xl)
+                    .padding(.top, Spacing.sm)
+            }
+
+            // Error Message
+            if let error = viewModel.errorMessage {
+                VStack(spacing: Spacing.sm) {
+                    Text(error)
+                        .font(Typography.caption)
+                        .foregroundColor(.error)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, Spacing.xl)
+                        .padding(.top, Spacing.md)
+
+                    Button(action: {
+                        Task {
+                            await viewModel.retry()
+                        }
+                    }) {
+                        Text("Retry")
+                            .font(Typography.body)
+                            .foregroundColor(.white)
+                            .padding(.horizontal, Spacing.lg)
+                            .padding(.vertical, Spacing.sm)
+                            .background(Color.primary)
+                            .cornerRadius(BorderRadius.md)
+                    }
+                }
+            }
+
+            // Done Button (shown when complete)
+            if viewModel.isComplete {
+                Button(action: {
+                    dismiss()
+                }) {
+                    Text("View Notes")
+                        .font(Typography.body)
+                        .foregroundColor(.white)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, Spacing.md)
+                        .background(Color.primary)
+                        .cornerRadius(BorderRadius.md)
+                }
+                .padding(.horizontal, Spacing.xl)
+                .padding(.top, Spacing.lg)
+            }
 
             Spacer()
         }
         .background(Color.backgroundSecondary)
+        .task {
+            if let audioURL = audioFileURL {
+                await viewModel.startProcessing(audioFileURL: audioURL)
+            }
+        }
     }
 }
 
 struct ProcessingStepView: View {
     let step: String
-    let stepNumber: Int
+    let icon: String
     let isCompleted: Bool
     let isCurrent: Bool
     let progress: Double
@@ -108,12 +173,19 @@ struct ProcessingStepView: View {
                         .stroke(Color.primary, lineWidth: 3)
                         .frame(width: 32, height: 32)
                         .rotationEffect(.degrees(-90))
+                        .animation(.linear(duration: 0.3), value: progress)
                 } else {
                     Circle()
                         .stroke(Color.border, lineWidth: 3)
                         .frame(width: 32, height: 32)
                 }
             }
+
+            // Icon
+            Image(systemName: icon)
+                .font(.system(size: 16))
+                .foregroundColor(isCurrent ? .primary : .textSecondary)
+                .frame(width: 24)
 
             // Step Label
             Text(step)
@@ -133,5 +205,17 @@ struct ProcessingStepView: View {
 }
 
 #Preview {
-    ProcessingView()
+    ProcessingView(
+        minute: Minute(
+            title: "Test Recording",
+            duration: 1200,
+            metadata: MinuteMetadata(
+                recordingDate: Date(),
+                fileSize: 1024000,
+                source: .recording
+            )
+        ),
+        audioFileURL: nil
+    )
+    .modelContainer(StorageService.shared.modelContainer)
 }

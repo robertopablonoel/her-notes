@@ -9,11 +9,16 @@ import SwiftUI
 
 struct DetailView: View {
     let minute: Minute
-    @State private var selectedTab = 0
+    @State private var viewModel: DetailViewModel
+    @State private var chatViewModel: ChatViewModel
     @Environment(\.dismiss) var dismiss
     @ObservedObject var themeManager = ThemeManager.shared
 
-    let tabs = ["Notes", "Transcript", "Chat"]
+    init(minute: Minute) {
+        self.minute = minute
+        _viewModel = State(initialValue: DetailViewModel(minute: minute))
+        _chatViewModel = State(initialValue: ChatViewModel(minute: minute))
+    }
 
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
@@ -39,7 +44,9 @@ struct DetailView: View {
 
                     Spacer()
 
-                    Button(action: {}) {
+                    Button(action: {
+                        viewModel.share()
+                    }) {
                         Image(systemName: "square.and.arrow.up")
                             .foregroundColor(.primary)
                             .font(.system(size: 20))
@@ -70,28 +77,39 @@ struct DetailView: View {
                 .padding(.vertical, Spacing.md)
 
                 // Custom Tab Bar
-                CustomTabView(tabs: tabs, selectedTab: $selectedTab)
+                CustomTabView(
+                    tabs: DetailViewModel.DetailTab.allCases.map { $0.rawValue },
+                    selectedTab: Binding(
+                        get: { DetailViewModel.DetailTab.allCases.firstIndex(of: viewModel.selectedTab) ?? 0 },
+                        set: { viewModel.selectTab(DetailViewModel.DetailTab.allCases[$0]) }
+                    )
+                )
 
                 // Tab Content
-                TabView(selection: $selectedTab) {
+                TabView(selection: Binding(
+                    get: { DetailViewModel.DetailTab.allCases.firstIndex(of: viewModel.selectedTab) ?? 0 },
+                    set: { viewModel.selectTab(DetailViewModel.DetailTab.allCases[$0]) }
+                )) {
                     // Notes Tab
-                    NotesTabView()
+                    NotesTabView(minute: minute)
                         .tag(0)
 
                     // Transcript Tab
-                    TranscriptTabView()
+                    TranscriptTabView(minute: minute, viewModel: viewModel)
                         .tag(1)
 
                     // Chat Tab
-                    ChatTabView()
+                    ChatTabView(viewModel: chatViewModel)
                         .tag(2)
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
             }
 
             // Floating Play Button
-            Button(action: {}) {
-                Image(systemName: "play.fill")
+            Button(action: {
+                viewModel.togglePlayback()
+            }) {
+                Image(systemName: viewModel.isPlaying ? "pause.fill" : "play.fill")
                     .foregroundColor(.white)
                     .font(.system(size: 24))
                     .frame(width: 64, height: 64)
@@ -102,6 +120,9 @@ struct DetailView: View {
             .padding(Spacing.lg)
         }
         .navigationBarHidden(true)
+        .task {
+            await chatViewModel.loadMessages()
+        }
     }
 
     private func formattedDate(_ date: Date) -> String {
@@ -120,30 +141,43 @@ struct DetailView: View {
 // MARK: - Tab Content Views
 
 struct NotesTabView: View {
+    let minute: Minute
     @ObservedObject var themeManager = ThemeManager.shared
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.lg) {
-                Text("Last Week's Report")
-                    .font(Typography.h2)
-                    .foregroundColor(.textPrimary)
-
-                VStack(alignment: .leading, spacing: Spacing.sm) {
-                    BulletPoint(text: "Offer submission rate: 85%")
-                    BulletPoint(text: "Conversion rate: 62%")
-                    BulletPoint(text: "Top performing agent: Sarah with 15 closings")
-                }
-
-                Text("Offer Submission and Conversion")
-                    .font(Typography.h2)
-                    .foregroundColor(.textPrimary)
-                    .padding(.top, Spacing.md)
-
-                VStack(alignment: .leading, spacing: Spacing.sm) {
-                    BulletPoint(text: "Increased by 5% from previous week")
-                    BulletPoint(text: "Most offers came from online leads")
-                    BulletPoint(text: "Average time to close: 45 days")
+                if let notes = minute.notes {
+                    // Display actual notes from the minute
+                    ForEach(notes.sections) { section in
+                        switch section.type {
+                        case .heading:
+                            Text(section.content)
+                                .font(Typography.h2)
+                                .foregroundColor(.textPrimary)
+                                .padding(.top, section.level == 1 ? 0 : Spacing.md)
+                        case .paragraph:
+                            Text(section.content)
+                                .font(Typography.body)
+                                .foregroundColor(.textPrimary)
+                        case .list:
+                            if let items = section.items {
+                                VStack(alignment: .leading, spacing: Spacing.sm) {
+                                    ForEach(items, id: \.self) { item in
+                                        BulletPoint(text: item)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    // Placeholder when no notes available
+                    EmptyStateView(
+                        icon: "doc.text",
+                        title: "No notes yet",
+                        subtitle: "Notes will appear here once processing is complete"
+                    )
+                    .padding(.top, 100)
                 }
             }
             .padding(Spacing.md)
@@ -153,45 +187,44 @@ struct NotesTabView: View {
 }
 
 struct TranscriptTabView: View {
+    let minute: Minute
+    let viewModel: DetailViewModel
     @ObservedObject var themeManager = ThemeManager.shared
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.md) {
-                TranscriptEntryView(
-                    speakerId: 1,
-                    speakerName: "Speaker 1",
-                    timestamp: "00:04",
-                    text: "Hey, good morning everyone. Let's start with last week's report.",
-                    color: Color.speaker1
-                )
-
-                TranscriptEntryView(
-                    speakerId: 2,
-                    speakerName: "Speaker 2",
-                    timestamp: "00:12",
-                    text: "Morning! I have the numbers ready. Our offer submission rate was at 85%.",
-                    color: Color.speaker2
-                )
-
-                TranscriptEntryView(
-                    speakerId: 1,
-                    speakerName: "Speaker 1",
-                    timestamp: "00:24",
-                    text: "That's excellent. What about the conversion rate?",
-                    color: Color.speaker1
-                )
-
-                TranscriptEntryView(
-                    speakerId: 2,
-                    speakerName: "Speaker 2",
-                    timestamp: "00:28",
-                    text: "Conversion was at 62%, which is up 5% from last week.",
-                    color: Color.speaker2
-                )
+                if let transcript = minute.transcript {
+                    ForEach(transcript.entries) { entry in
+                        let speakerColor = getSpeakerColor(for: entry.speakerId)
+                        TranscriptEntryView(
+                            speakerId: entry.speakerId,
+                            speakerName: entry.speakerName,
+                            timestamp: entry.timestampDisplay,
+                            text: entry.text,
+                            color: speakerColor,
+                            onTap: {
+                                viewModel.seekToTranscriptEntry(entry)
+                            }
+                        )
+                    }
+                } else {
+                    // Placeholder when no transcript available
+                    EmptyStateView(
+                        icon: "waveform",
+                        title: "No transcript yet",
+                        subtitle: "Transcript will appear here once processing is complete"
+                    )
+                    .padding(.top, 100)
+                }
             }
             .padding(.bottom, 100) // Space for play button
         }
+    }
+
+    private func getSpeakerColor(for id: Int) -> Color {
+        let colors: [Color] = [.speaker1, .speaker2, .speaker3, .speaker4]
+        return colors[id % colors.count]
     }
 }
 
@@ -201,71 +234,104 @@ struct TranscriptEntryView: View {
     let timestamp: String
     let text: String
     let color: Color
+    let onTap: () -> Void
     @ObservedObject var themeManager = ThemeManager.shared
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.sm) {
-            HStack(spacing: Spacing.sm) {
-                // Speaker Badge
-                ZStack {
-                    Circle()
-                        .fill(color)
-                        .frame(width: 24, height: 24)
+        Button(action: onTap) {
+            VStack(alignment: .leading, spacing: Spacing.sm) {
+                HStack(spacing: Spacing.sm) {
+                    // Speaker Badge
+                    ZStack {
+                        Circle()
+                            .fill(color)
+                            .frame(width: 24, height: 24)
 
-                    Text("\(speakerId)")
-                        .font(.system(size: 12, weight: .bold))
-                        .foregroundColor(.white)
+                        Text("\(speakerId)")
+                            .font(.system(size: 12, weight: .bold))
+                            .foregroundColor(.white)
+                    }
+
+                    Text(speakerName)
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundColor(.textPrimary)
+
+                    Spacer()
+
+                    Text(timestamp)
+                        .font(.system(size: 14))
+                        .foregroundColor(.textSecondary)
                 }
 
-                Text(speakerName)
-                    .font(.system(size: 17, weight: .semibold))
+                Text(text)
+                    .font(Typography.body)
                     .foregroundColor(.textPrimary)
-
-                Spacer()
-
-                Text(timestamp)
-                    .font(.system(size: 14))
-                    .foregroundColor(.textSecondary)
+                    .padding(.leading, 32)
+                    .multilineTextAlignment(.leading)
             }
-
-            Text(text)
-                .font(Typography.body)
-                .foregroundColor(.textPrimary)
-                .padding(.leading, 32)
+            .padding(.horizontal, Spacing.md)
+            .padding(.vertical, Spacing.sm)
         }
-        .padding(.horizontal, Spacing.md)
-        .padding(.vertical, Spacing.sm)
+        .buttonStyle(.plain)
     }
 }
 
 struct ChatTabView: View {
+    @Bindable var viewModel: ChatViewModel
     @ObservedObject var themeManager = ThemeManager.shared
 
     var body: some View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.md) {
-                    // AI Initial Message
-                    HStack(alignment: .top, spacing: Spacing.sm) {
-                        Circle()
-                            .fill(Color.primary)
-                            .frame(width: 32, height: 32)
+                    if viewModel.hasMessages {
+                        // Display actual chat messages
+                        ForEach(viewModel.messages) { message in
+                            ChatMessageView(message: message)
+                        }
+                    } else {
+                        // Initial state with suggested actions
+                        HStack(alignment: .top, spacing: Spacing.sm) {
+                            Circle()
+                                .fill(Color.primary)
+                                .frame(width: 32, height: 32)
 
-                        Text("Hi! I'm here to assist you with your note: Weekly Report. How can I help?")
-                            .font(Typography.body)
-                            .foregroundColor(.textPrimary)
-                            .padding(Spacing.md)
-                            .background(Color.backgroundSecondary)
-                            .cornerRadius(BorderRadius.lg)
+                            Text("Hi! I'm here to assist you with your note: \(viewModel.minute.title). How can I help?")
+                                .font(Typography.body)
+                                .foregroundColor(.textPrimary)
+                                .padding(Spacing.md)
+                                .background(Color.backgroundSecondary)
+                                .cornerRadius(BorderRadius.lg)
+                        }
+                        .padding(.horizontal, Spacing.md)
+
+                        // Suggested Actions
+                        if !viewModel.suggestedActions.isEmpty {
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                HStack(spacing: Spacing.sm) {
+                                    ForEach(viewModel.suggestedActions) { action in
+                                        SuggestedActionButton(
+                                            title: action.label,
+                                            action: {
+                                                Task {
+                                                    await viewModel.sendSuggestedAction(action)
+                                                }
+                                            }
+                                        )
+                                    }
+                                }
+                                .padding(.horizontal, Spacing.md)
+                            }
+                        }
                     }
-                    .padding(.horizontal, Spacing.md)
 
-                    // Suggested Actions
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: Spacing.sm) {
-                            SuggestedActionButton(title: "List action items")
-                            SuggestedActionButton(title: "Draft follow-up email")
-                            SuggestedActionButton(title: "Summarize key points")
+                    // Loading indicator
+                    if viewModel.isSendingMessage {
+                        HStack {
+                            ProgressView()
+                            Text("Thinking...")
+                                .font(Typography.caption)
+                                .foregroundColor(.textSecondary)
                         }
                         .padding(.horizontal, Spacing.md)
                     }
@@ -273,21 +339,25 @@ struct ChatTabView: View {
                 .padding(.vertical, Spacing.md)
             }
 
-            Spacer()
-
             // Chat Input
             HStack(spacing: Spacing.sm) {
-                TextField("Message...", text: .constant(""))
+                TextField("Message...", text: $viewModel.inputText)
                     .font(Typography.body)
                     .padding(Spacing.md)
                     .background(Color.backgroundSecondary)
                     .cornerRadius(BorderRadius.pill)
+                    .disabled(viewModel.isSendingMessage)
 
-                Button(action: {}) {
+                Button(action: {
+                    Task {
+                        await viewModel.sendMessage()
+                    }
+                }) {
                     Image(systemName: "arrow.up.circle.fill")
                         .font(.system(size: 36))
-                        .foregroundColor(.primary)
+                        .foregroundColor(viewModel.canSendMessage ? .primary : .textSecondary)
                 }
+                .disabled(!viewModel.canSendMessage)
             }
             .padding(Spacing.md)
             .background(Color.background)
@@ -301,12 +371,40 @@ struct ChatTabView: View {
     }
 }
 
-struct SuggestedActionButton: View {
-    let title: String
+struct ChatMessageView: View {
+    let message: ChatMessage
     @ObservedObject var themeManager = ThemeManager.shared
 
     var body: some View {
-        Button(action: {}) {
+        HStack(alignment: .top, spacing: Spacing.sm) {
+            if message.type == .ai {
+                Circle()
+                    .fill(Color.primary)
+                    .frame(width: 32, height: 32)
+            }
+
+            Text(message.content)
+                .font(Typography.body)
+                .foregroundColor(.textPrimary)
+                .padding(Spacing.md)
+                .background(message.type == .user ? Color.primary.opacity(0.1) : Color.backgroundSecondary)
+                .cornerRadius(BorderRadius.lg)
+
+            if message.type == .user {
+                Spacer()
+            }
+        }
+        .padding(.horizontal, Spacing.md)
+    }
+}
+
+struct SuggestedActionButton: View {
+    let title: String
+    let action: () -> Void
+    @ObservedObject var themeManager = ThemeManager.shared
+
+    var body: some View {
+        Button(action: action) {
             Text(title)
                 .font(.system(size: 15))
                 .foregroundColor(.textPrimary)
@@ -338,16 +436,8 @@ struct BulletPoint: View {
     NavigationStack {
         DetailView(
             minute: Minute(
-                id: "1",
                 title: "Weekly Report",
-                createdAt: Date(),
                 duration: 1363,
-                audioUrl: nil,
-                status: .completed,
-                processingProgress: nil,
-                notes: nil,
-                transcript: nil,
-                tags: [],
                 metadata: MinuteMetadata(
                     recordingDate: Date(),
                     fileSize: 1024000,
@@ -356,4 +446,5 @@ struct BulletPoint: View {
             )
         )
     }
+    .modelContainer(StorageService.shared.modelContainer)
 }
