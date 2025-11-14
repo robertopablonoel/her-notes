@@ -9,15 +9,15 @@ import SwiftUI
 
 struct HomeView: View {
     @State private var searchText = ""
-    @State private var showNewMinutesSheet = false
-    @State private var minutes: [Minute] = []  // Will be populated with sample data
+    @State private var showNewNotesSheet = false
+    @State private var notes: [Minute] = []  // Will be populated with sample data
 
-    var filteredMinutes: [Minute] {
+    var filteredNotes: [Minute] {
         if searchText.isEmpty {
-            return minutes
+            return notes
         } else {
-            return minutes.filter { minute in
-                minute.title.localizedCaseInsensitiveContains(searchText)
+            return notes.filter { note in
+                note.title.localizedCaseInsensitiveContains(searchText)
             }
         }
     }
@@ -56,11 +56,11 @@ struct HomeView: View {
                     .padding(.vertical, Spacing.md)
 
                     // Main Content
-                    if minutes.isEmpty {
+                    if notes.isEmpty {
                         EmptyStateView(
-                            icon: "clock",
-                            title: "No minutes yet",
-                            subtitle: "Tap the button below to start"
+                            icon: "note.text",
+                            title: "No notes yet",
+                            subtitle: "Tap the button below to create your first note"
                         )
                     } else {
                         VStack(spacing: 0) {
@@ -88,13 +88,13 @@ struct HomeView: View {
                             .padding(.horizontal, Spacing.md)
                             .padding(.bottom, Spacing.sm)
 
-                            // Minutes List
+                            // Notes List
                             ScrollView {
                                 LazyVStack(spacing: 0) {
-                                    ForEach(filteredMinutes) { minute in
-                                        NavigationLink(value: minute) {
+                                    ForEach(filteredNotes) { note in
+                                        NavigationLink(value: note) {
                                             MinuteCardView(
-                                                minute: minute,
+                                                minute: note,
                                                 onMenuPress: {}
                                             )
                                         }
@@ -107,19 +107,19 @@ struct HomeView: View {
                     }
                 }
 
-                // Floating New Minutes Button
+                // Floating New Note Button
                 PrimaryButtonView(
-                    title: "+ New Minutes",
+                    title: "+ New Note",
                     action: {
-                        showNewMinutesSheet = true
+                        showNewNotesSheet = true
                     }
                 )
                 .padding(.bottom, Spacing.md)
             }
-            .navigationDestination(for: Minute.self) { minute in
-                DetailView(minute: minute)
+            .navigationDestination(for: Minute.self) { note in
+                DetailView(minute: note)
             }
-            .sheet(isPresented: $showNewMinutesSheet) {
+            .sheet(isPresented: $showNewNotesSheet) {
                 NewMinutesSheet()
             }
         }
@@ -130,7 +130,7 @@ struct HomeView: View {
 
     private func loadSampleData() {
         // Sample data for testing UI
-        minutes = [
+        notes = [
             Minute(
                 id: "1",
                 title: "Weekly Report",

@@ -16,19 +16,19 @@ struct MinuteCardView: View {
             // Icon Container
             ZStack {
                 LinearGradient(
-                    colors: [Color.blue, Color.purple],
+                    colors: [Color.primary, Color.primary.opacity(0.7)],
                     startPoint: .topLeading,
                     endPoint: .bottomTrailing
                 )
-                Image(systemName: "chart.bar.fill")
+                Image(systemName: "note.text")
                     .foregroundColor(.white)
-                    .font(.system(size: 20))
+                    .font(.system(size: 20, weight: .medium))
             }
-            .frame(width: 48, height: 48)
-            .clipShape(Circle())
+            .frame(width: 52, height: 52)
+            .clipShape(RoundedRectangle(cornerRadius: BorderRadius.md))
 
             // Content
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 6) {
                 Text(minute.title)
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundColor(.textPrimary)
@@ -44,14 +44,17 @@ struct MinuteCardView: View {
             Button(action: onMenuPress) {
                 Image(systemName: "ellipsis")
                     .foregroundColor(.textSecondary)
+                    .font(.system(size: 18))
                     .frame(width: 44, height: 44)
             }
             .buttonStyle(PlainButtonStyle())
         }
         .padding(Spacing.md)
-        .background(Color.background)
-        .cornerRadius(BorderRadius.md)
-        .shadow(color: Color.black.opacity(0.08), radius: 8, x: 0, y: 2)
+        .background(
+            RoundedRectangle(cornerRadius: BorderRadius.lg)
+                .fill(Color.background)
+                .shadow(color: Color.primary.opacity(0.08), radius: 12, x: 0, y: 4)
+        )
         .padding(.horizontal, Spacing.md)
         .padding(.vertical, Spacing.sm)
     }

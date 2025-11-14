@@ -14,7 +14,7 @@ struct NewMinutesSheet: View {
         VStack(spacing: 0) {
             // Header
             HStack {
-                Text("New minutes")
+                Text("New Note")
                     .font(Typography.h3)
                     .foregroundColor(.textPrimary)
 
@@ -23,17 +23,17 @@ struct NewMinutesSheet: View {
                 Button(action: {}) {
                     Text("Auto Detect")
                         .font(.system(size: 12, weight: .medium))
-                        .foregroundColor(.textSecondary)
+                        .foregroundColor(.primary)
                         .padding(.horizontal, Spacing.md)
                         .padding(.vertical, Spacing.sm)
-                        .background(Color.backgroundSecondary)
-                        .cornerRadius(BorderRadius.sm)
+                        .background(Color.primaryLight)
+                        .cornerRadius(BorderRadius.md)
                 }
 
                 Button(action: { dismiss() }) {
-                    Image(systemName: "xmark")
+                    Image(systemName: "xmark.circle.fill")
                         .foregroundColor(.textSecondary)
-                        .font(.system(size: 20))
+                        .font(.system(size: 24))
                 }
             }
             .padding(Spacing.md)
@@ -44,7 +44,7 @@ struct NewMinutesSheet: View {
             // Options
             VStack(spacing: Spacing.md) {
                 OptionButtonView(
-                    icon: "mic.fill",
+                    icon: "waveform.circle.fill",
                     title: "Start audio recording",
                     color: Color.primary
                 ) {
@@ -52,7 +52,7 @@ struct NewMinutesSheet: View {
                 }
 
                 OptionButtonView(
-                    icon: "folder.fill",
+                    icon: "doc.fill",
                     title: "Upload from files",
                     color: Color.primary
                 ) {
@@ -60,7 +60,7 @@ struct NewMinutesSheet: View {
                 }
 
                 OptionButtonView(
-                    icon: "play.rectangle.fill",
+                    icon: "play.circle.fill",
                     title: "YouTube Video",
                     color: Color.primary
                 ) {
@@ -86,20 +86,29 @@ struct OptionButtonView: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: Spacing.md) {
-                Image(systemName: icon)
-                    .font(.system(size: 24))
-                    .foregroundColor(color)
-                    .frame(width: 24, height: 24)
+                ZStack {
+                    Circle()
+                        .fill(color.opacity(0.15))
+                        .frame(width: 48, height: 48)
+
+                    Image(systemName: icon)
+                        .font(.system(size: 22))
+                        .foregroundColor(color)
+                }
 
                 Text(title)
                     .font(.system(size: 17, weight: .medium))
                     .foregroundColor(.textPrimary)
 
                 Spacer()
+
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundColor(.textTertiary)
             }
             .padding(Spacing.md)
-            .background(Color.primaryLight)
-            .cornerRadius(BorderRadius.md)
+            .background(Color.backgroundSecondary)
+            .cornerRadius(BorderRadius.lg)
         }
     }
 }

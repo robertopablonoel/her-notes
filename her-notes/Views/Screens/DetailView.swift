@@ -12,7 +12,7 @@ struct DetailView: View {
     @State private var selectedTab = 0
     @Environment(\.dismiss) var dismiss
 
-    let tabs = ["Minutes", "Transcript", "Chat"]
+    let tabs = ["Notes", "Transcript", "Chat"]
 
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
@@ -65,8 +65,8 @@ struct DetailView: View {
 
                 // Tab Content
                 TabView(selection: $selectedTab) {
-                    // Minutes Tab
-                    MinutesTabView()
+                    // Notes Tab
+                    NotesTabView()
                         .tag(0)
 
                     // Transcript Tab
@@ -110,7 +110,7 @@ struct DetailView: View {
 
 // MARK: - Tab Content Views
 
-struct MinutesTabView: View {
+struct NotesTabView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.lg) {

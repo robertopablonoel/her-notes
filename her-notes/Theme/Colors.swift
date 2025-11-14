@@ -8,38 +8,38 @@
 import SwiftUI
 
 extension Color {
-    // Primary Colors
-    static let primary = Color(hex: "007AFF")
-    static let primaryLight = Color(hex: "E3F2FD")
-    static let primaryDark = Color(hex: "0051D5")
+    // Primary Colors - Soft Pink/Rose
+    static let primary = Color(hex: "E91E63")  // Vibrant pink
+    static let primaryLight = Color(hex: "FCE4EC")  // Very light pink
+    static let primaryDark = Color(hex: "C2185B")  // Deep rose
 
-    // Background Colors
-    static let background = Color(hex: "FFFFFF")
-    static let backgroundSecondary = Color(hex: "F2F2F7")
-    static let backgroundTertiary = Color(hex: "E5E5EA")
+    // Background Colors - Warm and soft
+    static let background = Color(hex: "FFF8FA")  // Subtle pink-tinted white
+    static let backgroundSecondary = Color(hex: "FFF0F5")  // Lavender blush
+    static let backgroundTertiary = Color(hex: "FFE4EC")  // Soft pink
 
-    // Text Colors
-    static let textPrimary = Color(hex: "000000")
-    static let textSecondary = Color(hex: "8E8E93")
-    static let textTertiary = Color(hex: "C7C7CC")
+    // Text Colors - Softer blacks and grays
+    static let textPrimary = Color(hex: "2D2D2D")  // Softer black
+    static let textSecondary = Color(hex: "9E9E9E")  // Warm gray
+    static let textTertiary = Color(hex: "BDBDBD")  // Light gray
 
-    // Border Colors
-    static let border = Color(hex: "E5E5EA")
-    static let borderLight = Color(hex: "F2F2F7")
+    // Border Colors - Pink-tinted
+    static let border = Color(hex: "F8E1E8")  // Light pink border
+    static let borderLight = Color(hex: "FCF0F4")  // Very light pink border
 
-    // Status Colors
-    static let success = Color(hex: "34C759")
-    static let error = Color(hex: "FF3B30")
-    static let warning = Color(hex: "FF9500")
-    static let info = Color(hex: "5856D6")
+    // Status Colors - Feminine palette
+    static let success = Color(hex: "81C784")  // Soft green
+    static let error = Color(hex: "F48FB1")  // Soft pink (error)
+    static let warning = Color(hex: "FFB74D")  // Soft orange
+    static let info = Color(hex: "CE93D8")  // Soft purple
 
-    // Speaker Colors
-    static let speaker1 = Color(hex: "FF3B30")
-    static let speaker2 = Color(hex: "5856D6")
-    static let speaker3 = Color(hex: "FF9500")
-    static let speaker4 = Color(hex: "34C759")
-    static let speaker5 = Color(hex: "00C7BE")
-    static let speaker6 = Color(hex: "FF2D55")
+    // Speaker Colors - Feminine palette
+    static let speaker1 = Color(hex: "F48FB1")  // Pink
+    static let speaker2 = Color(hex: "CE93D8")  // Purple
+    static let speaker3 = Color(hex: "FFB74D")  // Peach
+    static let speaker4 = Color(hex: "81C784")  // Mint
+    static let speaker5 = Color(hex: "80DEEA")  // Aqua
+    static let speaker6 = Color(hex: "F06292")  // Rose
 
     // Helper initializer for hex colors
     init(hex: String) {
