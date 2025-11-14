@@ -12,6 +12,8 @@ struct NewMinutesSheet: View {
     @ObservedObject var themeManager = ThemeManager.shared
     @State private var showRecordingSheet = false
     @State private var showFileImporter = false
+    @State private var showProcessingSheet = false
+    @State private var processingMinute: Minute?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -91,6 +93,15 @@ struct NewMinutesSheet: View {
         ) { result in
             handleFileImport(result: result)
         }
+        .sheet(isPresented: $showProcessingSheet) {
+            if let minute = processingMinute {
+                ProcessingView(minute: minute)
+                    .onDisappear {
+                        // Dismiss the parent sheet after processing completes
+                        dismiss()
+                    }
+            }
+        }
     }
 
     // MARK: - Actions
@@ -110,8 +121,10 @@ struct NewMinutesSheet: View {
         // Save to database
         do {
             try StorageService.shared.saveMinute(minute)
-            dismiss()
-            // TODO: Navigate to processing view
+
+            // Show processing view
+            processingMinute = minute
+            showProcessingSheet = true
         } catch {
             print("Failed to save minute: \(error)")
         }
@@ -139,8 +152,10 @@ struct NewMinutesSheet: View {
                     )
 
                     try StorageService.shared.saveMinute(minute)
-                    dismiss()
-                    // TODO: Navigate to processing view
+
+                    // Show processing view
+                    processingMinute = minute
+                    showProcessingSheet = true
                 } catch {
                     print("Failed to import file: \(error)")
                 }

@@ -139,7 +139,9 @@ struct ProcessingView: View {
         }
         .background(Color.backgroundSecondary)
         .task {
-            if let audioURL = audioFileURL {
+            // Use provided audioFileURL or fall back to minute's audioUrl
+            let audioURL = audioFileURL ?? minute.audioUrl
+            if let audioURL = audioURL {
                 await viewModel.startProcessing(audioFileURL: audioURL)
             }
         }

@@ -62,7 +62,8 @@ final class ProcessingViewModel {
 
     // MARK: - Services
     private let storageService: StorageService
-    // TODO: Add TranscriptionService and AIService in Phase 4
+    private let transcriptionService = TranscriptionService.shared
+    private let summarizationService = SummarizationService.shared
 
     // MARK: - Computed Properties
     var progressPercentage: Int {
@@ -118,34 +119,67 @@ final class ProcessingViewModel {
         }
     }
 
-    // MARK: - Processing Steps (Placeholders)
+    // MARK: - Processing Steps
     private func uploadAudio(_ url: URL) async throws {
-        // TODO: Implement in Phase 3
-        // Simulate upload
-        try await Task.sleep(for: .seconds(1))
+        // Audio file is already saved locally, so we just need to store the URL
+        minute.audioUrl = url
+        try storageService.updateMinute(minute)
+
+        // Small delay to show the step
+        try await Task.sleep(for: .milliseconds(500))
         progress = 0.1
     }
 
     private func transcribeAudio() async throws {
-        // TODO: Implement in Phase 4 with TranscriptionService
-        // Simulate transcription with progress updates
-        for i in 1...10 {
-            try await Task.sleep(for: .milliseconds(300))
-            progress = 0.1 + (0.05 * Double(i))
+        guard let audioUrl = minute.audioUrl else {
+            throw NSError(domain: "ProcessingViewModel", code: -1, userInfo: [
+                NSLocalizedDescriptionKey: "Audio URL not found"
+            ])
         }
+
+        // Transcribe audio with progress updates
+        let transcript = try await transcriptionService.transcribeWithProgress(audioURL: audioUrl) { transcriptionProgress in
+            Task { @MainActor in
+                // Map transcription progress to overall progress (0.1 to 0.6)
+                let progressRange = ProcessingStep.transcribing.progressRange
+                self.progress = progressRange.lowerBound + (transcriptionProgress * (progressRange.upperBound - progressRange.lowerBound))
+            }
+        }
+
+        // Save transcript to minute
+        minute.transcript = transcript
+        try storageService.updateMinute(minute)
+
+        progress = 0.6
     }
 
     private func analyzeContent() async throws {
-        // TODO: Implement in Phase 4
-        // Simulate analysis
-        try await Task.sleep(for: .seconds(1))
+        // This step is combined with note generation
+        // Just a placeholder to show progress
+        try await Task.sleep(for: .milliseconds(500))
         progress = 0.8
     }
 
     private func generateNotes() async throws {
-        // TODO: Implement in Phase 4 with AIService
-        // Simulate notes generation
-        try await Task.sleep(for: .seconds(2))
+        guard let transcript = minute.transcript else {
+            throw NSError(domain: "ProcessingViewModel", code: -2, userInfo: [
+                NSLocalizedDescriptionKey: "Transcript not found"
+            ])
+        }
+
+        // Generate structured notes from transcript
+        let notes = try await summarizationService.summarizeWithProgress(transcript: transcript) { summarizationProgress in
+            Task { @MainActor in
+                // Map summarization progress to overall progress (0.8 to 0.95)
+                let progressRange = ProcessingStep.generatingNotes.progressRange
+                self.progress = progressRange.lowerBound + (summarizationProgress * (progressRange.upperBound - progressRange.lowerBound))
+            }
+        }
+
+        // Save notes to minute
+        minute.notes = notes
+        try storageService.updateMinute(minute)
+
         progress = 0.95
     }
 
