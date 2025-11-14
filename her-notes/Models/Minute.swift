@@ -6,19 +6,49 @@
 //
 
 import Foundation
+import SwiftData
 
-struct Minute: Identifiable, Codable, Hashable {
-    let id: String
+@Model
+final class Minute {
+    @Attribute(.unique) var id: String
     var title: String
-    let createdAt: Date
-    let duration: TimeInterval  // in seconds
-    let audioUrl: URL?
+    var createdAt: Date
+    var duration: TimeInterval  // in seconds
+    var audioUrl: URL?
     var status: ProcessingStatus
     var processingProgress: ProcessingProgress?
     var notes: Notes?
     var transcript: Transcript?
     var tags: [String]
-    let metadata: MinuteMetadata
+    var metadata: MinuteMetadata
+
+    @Relationship(deleteRule: .cascade) var chatMessages: [ChatMessage] = []
+
+    init(
+        id: String = UUID().uuidString,
+        title: String,
+        createdAt: Date = Date(),
+        duration: TimeInterval,
+        audioUrl: URL? = nil,
+        status: ProcessingStatus = .uploading,
+        processingProgress: ProcessingProgress? = nil,
+        notes: Notes? = nil,
+        transcript: Transcript? = nil,
+        tags: [String] = [],
+        metadata: MinuteMetadata
+    ) {
+        self.id = id
+        self.title = title
+        self.createdAt = createdAt
+        self.duration = duration
+        self.audioUrl = audioUrl
+        self.status = status
+        self.processingProgress = processingProgress
+        self.notes = notes
+        self.transcript = transcript
+        self.tags = tags
+        self.metadata = metadata
+    }
 }
 
 enum ProcessingStatus: String, Codable, Hashable {

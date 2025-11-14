@@ -6,12 +6,16 @@
 //
 
 import SwiftUI
+import SwiftData
 
 @main
 struct her_notesApp: App {
+    @State private var storageService = StorageService.shared
+
     var body: some Scene {
         WindowGroup {
             HomeView()
+                .modelContainer(storageService.modelContainer)
         }
     }
 }

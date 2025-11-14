@@ -6,12 +6,27 @@
 //
 
 import Foundation
+import SwiftData
 
-struct ChatMessage: Identifiable, Codable {
-    let id: String
-    let type: MessageType
-    let content: String
-    let timestamp: Date
+@Model
+final class ChatMessage {
+    @Attribute(.unique) var id: String
+    var type: MessageType
+    var content: String
+    var timestamp: Date
+    var minute: Minute?
+
+    init(
+        id: String = UUID().uuidString,
+        type: MessageType,
+        content: String,
+        timestamp: Date = Date()
+    ) {
+        self.id = id
+        self.type = type
+        self.content = content
+        self.timestamp = timestamp
+    }
 
     enum MessageType: String, Codable {
         case ai
