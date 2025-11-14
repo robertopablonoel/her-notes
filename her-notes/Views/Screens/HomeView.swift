@@ -116,6 +116,7 @@ struct HomeView: View {
                                 .padding(.bottom, 100) // Space for button
                             }
                         }
+
                     }
                 }
 
