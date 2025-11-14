@@ -14,7 +14,9 @@ final class RecordingViewModel {
     // MARK: - Published State
     var recordingState: RecordingState = .idle
     var recordingDuration: TimeInterval = 0
-    var audioLevels: [Float] = []
+    var averagePower: Float = 0
+    var peakPower: Float = 0
+    var recordingURL: URL?
     var hasPermission: Bool = false
     var permissionStatus: PermissionStatus = .notDetermined
     var errorMessage: String?
@@ -34,7 +36,7 @@ final class RecordingViewModel {
     }
 
     // MARK: - Services
-    // TODO: Add AudioRecordingService in Phase 2
+    private let audioService: AudioRecordingService
 
     // MARK: - Computed Properties
     var isRecording: Bool {
@@ -56,44 +58,81 @@ final class RecordingViewModel {
     }
 
     // MARK: - Initialization
-    init() {}
+    init(audioService: AudioRecordingService = AudioRecordingService()) {
+        self.audioService = audioService
+        updatePermissionStatus()
+    }
 
     // MARK: - Permission Management
+    func updatePermissionStatus() {
+        audioService.checkPermissionStatus()
+        switch audioService.permissionStatus {
+        case .granted:
+            permissionStatus = .granted
+            hasPermission = true
+        case .denied:
+            permissionStatus = .denied
+            hasPermission = false
+        case .notDetermined:
+            permissionStatus = .notDetermined
+            hasPermission = false
+        }
+    }
+
     func requestMicrophonePermission() async {
-        // TODO: Implement in Phase 2
-        // This will use AVAudioSession to request permissions
-        permissionStatus = .granted
-        hasPermission = true
+        let granted = await audioService.requestPermission()
+        permissionStatus = granted ? .granted : .denied
+        hasPermission = granted
     }
 
     func checkMicrophonePermission() {
-        // TODO: Implement in Phase 2
-        permissionStatus = .granted
-        hasPermission = true
+        updatePermissionStatus()
     }
 
     // MARK: - Recording Controls
     func startRecording() async {
         guard hasPermission else {
             await requestMicrophonePermission()
-            return
+            guard hasPermission else { return }
         }
 
-        recordingState = .recording
-        recordingDuration = 0
-        // TODO: Implement actual recording in Phase 2
+        do {
+            let url = try await audioService.startRecording()
+            recordingURL = url
+            recordingState = .recording
+            recordingDuration = 0
+            errorMessage = nil
+
+            // Start observing audio service state
+            startObserving()
+        } catch {
+            errorMessage = error.localizedDescription
+            print("Failed to start recording: \(error)")
+        }
     }
 
     func pauseRecording() {
         guard recordingState == .recording else { return }
-        recordingState = .paused
-        // TODO: Implement actual pause in Phase 2
+
+        do {
+            try audioService.pauseRecording()
+            recordingState = .paused
+        } catch {
+            errorMessage = error.localizedDescription
+            print("Failed to pause recording: \(error)")
+        }
     }
 
     func resumeRecording() {
         guard recordingState == .paused else { return }
-        recordingState = .recording
-        // TODO: Implement actual resume in Phase 2
+
+        do {
+            try audioService.resumeRecording()
+            recordingState = .recording
+        } catch {
+            errorMessage = error.localizedDescription
+            print("Failed to resume recording: \(error)")
+        }
     }
 
     func stopRecording() async -> URL? {
@@ -101,18 +140,53 @@ final class RecordingViewModel {
             return nil
         }
 
-        recordingState = .stopped
-        // TODO: Implement actual stop and return audio file URL in Phase 2
-
-        // For now, return nil
-        return nil
+        do {
+            let url = try await audioService.stopRecording()
+            recordingState = .stopped
+            stopObserving()
+            return url
+        } catch {
+            errorMessage = error.localizedDescription
+            print("Failed to stop recording: \(error)")
+            return nil
+        }
     }
 
-    func cancelRecording() {
-        recordingState = .idle
-        recordingDuration = 0
-        audioLevels = []
-        // TODO: Delete recording file in Phase 2
+    func cancelRecording() async {
+        do {
+            try await audioService.cancelRecording()
+            recordingState = .idle
+            recordingDuration = 0
+            recordingURL = nil
+            averagePower = 0
+            peakPower = 0
+            errorMessage = nil
+            stopObserving()
+        } catch {
+            errorMessage = error.localizedDescription
+            print("Failed to cancel recording: \(error)")
+        }
+    }
+
+    // MARK: - Private Methods
+    private func startObserving() {
+        // Observe audio service properties
+        Timer.scheduledTimer(withTimeInterval: 0.05, repeats: true) { [weak self] timer in
+            Task { @MainActor [weak self] in
+                guard let self = self, self.recordingState == .recording else {
+                    timer.invalidate()
+                    return
+                }
+
+                self.recordingDuration = self.audioService.currentDuration
+                self.averagePower = self.audioService.averagePower
+                self.peakPower = self.audioService.peakPower
+            }
+        }
+    }
+
+    private func stopObserving() {
+        // Timer will invalidate itself when recordingState changes
     }
 
     // MARK: - Helper Methods
