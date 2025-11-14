@@ -51,3 +51,17 @@ fastlane/test_output
 
 # Code Injection
 iOSInjectionProject/
+
+# Environment Variables & Secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+secrets.json
+credentials.json
+
+# API Keys (be extra safe)
+*apikey*
+*api-key*
+*secret*
