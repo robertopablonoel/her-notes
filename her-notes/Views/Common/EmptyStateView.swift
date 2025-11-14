@@ -11,6 +11,7 @@ struct EmptyStateView: View {
     let icon: String  // SF Symbol name
     let title: String
     let subtitle: String
+    @ObservedObject var themeManager = ThemeManager.shared
 
     var body: some View {
         VStack(spacing: 0) {

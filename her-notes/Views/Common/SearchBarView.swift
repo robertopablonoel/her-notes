@@ -10,6 +10,7 @@ import SwiftUI
 struct SearchBarView: View {
     @Binding var searchText: String
     var placeholder: String = "Search notes and transcripts"
+    @ObservedObject var themeManager = ThemeManager.shared
 
     var body: some View {
         HStack(spacing: Spacing.sm) {

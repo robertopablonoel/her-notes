@@ -10,6 +10,7 @@ import SwiftUI
 struct CustomTabView: View {
     let tabs: [String]
     @Binding var selectedTab: Int
+    @ObservedObject var themeManager = ThemeManager.shared
 
     var body: some View {
         HStack(spacing: Spacing.sm) {

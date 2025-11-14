@@ -9,6 +9,7 @@ import SwiftUI
 
 struct NewMinutesSheet: View {
     @Environment(\.dismiss) var dismiss
+    @ObservedObject var themeManager = ThemeManager.shared
 
     var body: some View {
         VStack(spacing: 0) {
@@ -82,6 +83,7 @@ struct OptionButtonView: View {
     let title: String
     let color: Color
     let action: () -> Void
+    @ObservedObject var themeManager = ThemeManager.shared
 
     var body: some View {
         Button(action: action) {

@@ -10,7 +10,9 @@ import SwiftUI
 struct HomeView: View {
     @State private var searchText = ""
     @State private var showNewNotesSheet = false
+    @State private var showSettingsSheet = false
     @State private var notes: [Minute] = []  // Will be populated with sample data
+    @ObservedObject var themeManager = ThemeManager.shared
 
     var filteredNotes: [Minute] {
         if searchText.isEmpty {
@@ -46,7 +48,9 @@ struct HomeView: View {
                                 .font(.system(size: 24))
                         }
 
-                        Button(action: {}) {
+                        Button(action: {
+                            showSettingsSheet = true
+                        }) {
                             Image(systemName: "gearshape")
                                 .foregroundColor(.textSecondary)
                                 .font(.system(size: 24))
@@ -121,6 +125,9 @@ struct HomeView: View {
             }
             .sheet(isPresented: $showNewNotesSheet) {
                 NewMinutesSheet()
+            }
+            .sheet(isPresented: $showSettingsSheet) {
+                SettingsView()
             }
         }
         .onAppear {

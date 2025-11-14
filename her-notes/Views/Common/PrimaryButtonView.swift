@@ -14,6 +14,7 @@ struct PrimaryButtonView: View {
     var isDisabled: Bool = false
     var variant: ButtonVariant = .primary
     let action: () -> Void
+    @ObservedObject var themeManager = ThemeManager.shared
 
     enum ButtonVariant {
         case primary

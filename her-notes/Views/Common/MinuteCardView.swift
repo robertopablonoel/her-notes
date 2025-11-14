@@ -10,6 +10,7 @@ import SwiftUI
 struct MinuteCardView: View {
     let minute: Minute
     let onMenuPress: () -> Void
+    @ObservedObject var themeManager = ThemeManager.shared
 
     var body: some View {
         HStack(alignment: .center, spacing: Spacing.md) {

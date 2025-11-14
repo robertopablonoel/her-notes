@@ -11,6 +11,7 @@ struct DetailView: View {
     let minute: Minute
     @State private var selectedTab = 0
     @Environment(\.dismiss) var dismiss
+    @ObservedObject var themeManager = ThemeManager.shared
 
     let tabs = ["Notes", "Transcript", "Chat"]
 
@@ -111,6 +112,8 @@ struct DetailView: View {
 // MARK: - Tab Content Views
 
 struct NotesTabView: View {
+    @ObservedObject var themeManager = ThemeManager.shared
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.lg) {
@@ -142,6 +145,8 @@ struct NotesTabView: View {
 }
 
 struct TranscriptTabView: View {
+    @ObservedObject var themeManager = ThemeManager.shared
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.md) {
@@ -188,6 +193,7 @@ struct TranscriptEntryView: View {
     let timestamp: String
     let text: String
     let color: Color
+    @ObservedObject var themeManager = ThemeManager.shared
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
@@ -225,6 +231,8 @@ struct TranscriptEntryView: View {
 }
 
 struct ChatTabView: View {
+    @ObservedObject var themeManager = ThemeManager.shared
+
     var body: some View {
         VStack(spacing: 0) {
             ScrollView {
@@ -287,6 +295,7 @@ struct ChatTabView: View {
 
 struct SuggestedActionButton: View {
     let title: String
+    @ObservedObject var themeManager = ThemeManager.shared
 
     var body: some View {
         Button(action: {}) {
@@ -303,6 +312,7 @@ struct SuggestedActionButton: View {
 
 struct BulletPoint: View {
     let text: String
+    @ObservedObject var themeManager = ThemeManager.shared
 
     var body: some View {
         HStack(alignment: .top, spacing: Spacing.sm) {

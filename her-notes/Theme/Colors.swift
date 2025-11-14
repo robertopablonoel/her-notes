@@ -8,32 +8,28 @@
 import SwiftUI
 
 extension Color {
-    // Primary Colors - Soft Pink/Rose
-    static let primary = Color(hex: "E91E63")  // Vibrant pink
-    static let primaryLight = Color(hex: "FCE4EC")  // Very light pink
-    static let primaryDark = Color(hex: "C2185B")  // Deep rose
+    // Dynamic Theme Colors
+    static var primary: Color { ThemeManager.shared.colors.primary }
+    static var primaryLight: Color { ThemeManager.shared.colors.primaryLight }
+    static var primaryDark: Color { ThemeManager.shared.colors.primaryDark }
 
-    // Background Colors - Warm and soft
-    static let background = Color(hex: "FFF8FA")  // Subtle pink-tinted white
-    static let backgroundSecondary = Color(hex: "FFF0F5")  // Lavender blush
-    static let backgroundTertiary = Color(hex: "FFE4EC")  // Soft pink
+    static var background: Color { ThemeManager.shared.colors.background }
+    static var backgroundSecondary: Color { ThemeManager.shared.colors.backgroundSecondary }
+    static var backgroundTertiary: Color { ThemeManager.shared.colors.backgroundTertiary }
 
-    // Text Colors - Softer blacks and grays
-    static let textPrimary = Color(hex: "2D2D2D")  // Softer black
-    static let textSecondary = Color(hex: "9E9E9E")  // Warm gray
-    static let textTertiary = Color(hex: "BDBDBD")  // Light gray
+    static var textPrimary: Color { ThemeManager.shared.colors.textPrimary }
+    static var textSecondary: Color { ThemeManager.shared.colors.textSecondary }
+    static var textTertiary: Color { ThemeManager.shared.colors.textTertiary }
 
-    // Border Colors - Pink-tinted
-    static let border = Color(hex: "F8E1E8")  // Light pink border
-    static let borderLight = Color(hex: "FCF0F4")  // Very light pink border
+    static var border: Color { ThemeManager.shared.colors.border }
+    static var borderLight: Color { ThemeManager.shared.colors.borderLight }
 
-    // Status Colors - Feminine palette
-    static let success = Color(hex: "81C784")  // Soft green
-    static let error = Color(hex: "F48FB1")  // Soft pink (error)
-    static let warning = Color(hex: "FFB74D")  // Soft orange
-    static let info = Color(hex: "CE93D8")  // Soft purple
+    static var success: Color { ThemeManager.shared.colors.success }
+    static var error: Color { ThemeManager.shared.colors.error }
+    static var warning: Color { ThemeManager.shared.colors.warning }
+    static var info: Color { ThemeManager.shared.colors.info }
 
-    // Speaker Colors - Feminine palette
+    // Speaker Colors - Feminine palette (static for now)
     static let speaker1 = Color(hex: "F48FB1")  // Pink
     static let speaker2 = Color(hex: "CE93D8")  // Purple
     static let speaker3 = Color(hex: "FFB74D")  // Peach
