@@ -38,7 +38,11 @@ struct HomeView: View {
 
                         Spacer()
 
-                        Button(action: {}) {
+                        Button(action: {
+                            Task {
+                                await viewModel.createSampleMinute()
+                            }
+                        }) {
                             Image(systemName: "questionmark.circle")
                                 .foregroundColor(.textSecondary)
                                 .font(.system(size: 24))
