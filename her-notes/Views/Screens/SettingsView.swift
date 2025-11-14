@@ -80,7 +80,7 @@ struct SettingsView: View {
             }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.large)
-            .toolbarColorScheme(themeManager.currentTheme.hasAnimatedBackground ? .dark : .light, for: .navigationBar)
+            .preferredColorScheme(themeManager.currentTheme.hasAnimatedBackground ? .dark : .light)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button(action: { dismiss() }) {
