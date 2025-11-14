@@ -30,31 +30,57 @@ final class DetailViewModel {
 
     // MARK: - Services
     private let storageService: StorageService
+    private let audioPlayer: AudioPlayerService
 
     // MARK: - Initialization
     init(minute: Minute, storageService: StorageService = .shared) {
         self.minute = minute
         self.storageService = storageService
+        self.audioPlayer = AudioPlayerService()
+
+        // Load audio if available
+        if let audioURL = minute.audioUrl {
+            Task { @MainActor in
+                try? await self.audioPlayer.loadAudio(from: audioURL)
+            }
+        }
     }
 
     // MARK: - Audio Playback
     func togglePlayback() {
-        isPlaying.toggle()
-        // TODO: Implement actual audio playback in Phase 2
+        audioPlayer.togglePlayback()
+        isPlaying = audioPlayer.isPlaying
     }
 
     func seek(to time: TimeInterval) {
+        audioPlayer.seek(to: time)
         currentTime = time
-        // TODO: Implement actual seeking in Phase 2
     }
 
     func changePlaybackRate(to rate: Double) {
+        audioPlayer.setPlaybackRate(rate)
         playbackRate = rate
-        // TODO: Implement actual playback rate change in Phase 2
     }
 
     func seekToTranscriptEntry(_ entry: TranscriptEntry) {
         seek(to: entry.timestamp)
+        if !isPlaying {
+            audioPlayer.play()
+            isPlaying = true
+        }
+    }
+
+    func seekForward() {
+        audioPlayer.seekForward()
+    }
+
+    func seekBackward() {
+        audioPlayer.seekBackward()
+    }
+
+    func updatePlaybackState() {
+        isPlaying = audioPlayer.isPlaying
+        currentTime = audioPlayer.currentTime
     }
 
     // MARK: - Sharing

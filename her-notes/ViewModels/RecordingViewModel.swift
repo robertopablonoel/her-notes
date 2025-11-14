@@ -58,8 +58,8 @@ final class RecordingViewModel {
     }
 
     // MARK: - Initialization
-    init(audioService: AudioRecordingService = AudioRecordingService()) {
-        self.audioService = audioService
+    init() {
+        self.audioService = AudioRecordingService()
         updatePermissionStatus()
     }
 
@@ -91,7 +91,7 @@ final class RecordingViewModel {
 
     // MARK: - Recording Controls
     func startRecording() async {
-        guard hasPermission else {
+        if !hasPermission {
             await requestMicrophonePermission()
             guard hasPermission else { return }
         }
@@ -193,7 +193,9 @@ final class RecordingViewModel {
     func reset() {
         recordingState = .idle
         recordingDuration = 0
-        audioLevels = []
+        recordingURL = nil
+        averagePower = 0
+        peakPower = 0
         errorMessage = nil
     }
 }
