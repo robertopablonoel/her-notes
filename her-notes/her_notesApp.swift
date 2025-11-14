@@ -7,15 +7,41 @@
 
 import SwiftUI
 import SwiftData
+import AVFoundation
 
 @main
 struct her_notesApp: App {
     @State private var storageService = StorageService.shared
 
+    init() {
+        // Request microphone permission on first launch
+        requestMicrophonePermissionOnFirstLaunch()
+    }
+
     var body: some Scene {
         WindowGroup {
             HomeView()
                 .modelContainer(storageService.modelContainer)
+        }
+    }
+
+    private func requestMicrophonePermissionOnFirstLaunch() {
+        let hasAskedBefore = UserDefaults.standard.bool(forKey: "hasAskedMicrophonePermission")
+
+        if !hasAskedBefore {
+            // Check if permission is already determined
+            let status = AVAudioSession.sharedInstance().recordPermission
+
+            if status == .undetermined {
+                // Request permission
+                AVAudioSession.sharedInstance().requestRecordPermission { granted in
+                    UserDefaults.standard.set(true, forKey: "hasAskedMicrophonePermission")
+                    print("Microphone permission: \(granted ? "granted" : "denied")")
+                }
+            } else {
+                // Already determined (granted or denied)
+                UserDefaults.standard.set(true, forKey: "hasAskedMicrophonePermission")
+            }
         }
     }
 }

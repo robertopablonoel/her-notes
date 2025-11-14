@@ -211,6 +211,12 @@ struct RecordingSheet: View {
         } message: {
             Text("Enter a title for this recording")
         }
+        .task {
+            // Auto-start recording if we have permission
+            if viewModel.hasPermission && viewModel.recordingState == .idle {
+                await viewModel.startRecording()
+            }
+        }
     }
 
     // MARK: - Helper Properties
