@@ -11,33 +11,38 @@ struct RecordingSheet: View {
     @State private var viewModel = RecordingViewModel()
     @Environment(\.dismiss) var dismiss
     @ObservedObject var themeManager = ThemeManager.shared
+    @State private var showCancelConfirmation = false
 
     let onComplete: (URL, String, TimeInterval) -> Void
 
     var body: some View {
-        VStack(spacing: 0) {
-            // Header
-            HStack {
-                Spacer()
+        NavigationStack {
+            VStack(spacing: 0) {
+                // Header
+                HStack {
+                    Text("Record Audio")
+                        .font(.system(size: 20, weight: .semibold))
+                        .foregroundColor(.textPrimary)
 
-                Text("Minutes AI")
-                    .font(.system(size: 20, weight: .semibold))
-                    .foregroundColor(.textPrimary)
+                    Spacer()
 
-                Spacer()
-
-                Button(action: {
-                    Task {
-                        await viewModel.cancelRecording()
-                        dismiss()
+                    Button(action: {
+                        // Show confirmation if currently recording or paused
+                        if viewModel.recordingState == .recording || viewModel.recordingState == .paused || viewModel.recordingState == .stopped {
+                            showCancelConfirmation = true
+                        } else {
+                            Task {
+                                await viewModel.cancelRecording()
+                                dismiss()
+                            }
+                        }
+                    }) {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundColor(.textSecondary)
+                            .font(.system(size: 24))
                     }
-                }) {
-                    Image(systemName: "xmark")
-                        .foregroundColor(.textSecondary)
-                        .font(.system(size: 18, weight: .medium))
                 }
-            }
-            .padding(Spacing.md)
+                .padding(Spacing.md)
 
             Spacer()
 
@@ -156,11 +161,28 @@ struct RecordingSheet: View {
             .padding(.bottom, Spacing.xl)
         }
         .background(Color.background)
+        .navigationBarHidden(true)
+        .confirmationDialog(
+            "Discard Recording?",
+            isPresented: $showCancelConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button("Discard Recording", role: .destructive) {
+                Task {
+                    await viewModel.cancelRecording()
+                    dismiss()
+                }
+            }
+            Button("Continue Recording", role: .cancel) {}
+        } message: {
+            Text("Are you sure you want to discard this recording? This action cannot be undone.")
+        }
         .task {
             // Auto-start recording if we have permission
             if viewModel.hasPermission && viewModel.recordingState == .idle {
                 await viewModel.startRecording()
             }
+        }
         }
     }
 

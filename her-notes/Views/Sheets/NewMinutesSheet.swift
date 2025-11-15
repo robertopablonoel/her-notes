@@ -85,7 +85,7 @@ struct NewMinutesSheet: View {
         .background(Color.background)
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
-        .sheet(isPresented: $showRecordingSheet) {
+        .fullScreenCover(isPresented: $showRecordingSheet) {
             RecordingSheet { url, title, duration in
                 Task {
                     handleRecordingComplete(url: url, title: title, duration: duration)
