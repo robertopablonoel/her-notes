@@ -132,6 +132,8 @@ final class AudioRecordingService: NSObject, ObservableObject {
         audioRecorder?.pause()
         isPaused = true
         lastPauseTime = Date()
+
+        // Stop the timer when paused
         recordingTimer?.invalidate()
         recordingTimer = nil
     }
@@ -148,6 +150,8 @@ final class AudioRecordingService: NSObject, ObservableObject {
 
         audioRecorder?.record()
         isPaused = false
+
+        // Restart the timer
         startMonitoring()
     }
 
@@ -264,7 +268,7 @@ final class AudioRecordingService: NSObject, ObservableObject {
         averagePower = recorder.averagePower(forChannel: 0)
         peakPower = recorder.peakPower(forChannel: 0)
 
-        // Update duration
+        // Update duration (timer only runs when recording, not paused)
         if let startTime = recordingStartTime {
             currentDuration = Date().timeIntervalSince(startTime) - pausedDuration
         }

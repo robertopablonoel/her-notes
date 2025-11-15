@@ -129,6 +129,8 @@ final class RecordingViewModel {
         do {
             try audioService.resumeRecording()
             recordingState = .recording
+            // Restart observing the audio service
+            startObserving()
         } catch {
             errorMessage = error.localizedDescription
             print("Failed to resume recording: \(error)")
