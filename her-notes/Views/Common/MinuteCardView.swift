@@ -51,11 +51,7 @@ struct MinuteCardView: View {
             .buttonStyle(PlainButtonStyle())
         }
         .padding(Spacing.md)
-        .background(
-            RoundedRectangle(cornerRadius: BorderRadius.lg)
-                .fill(Color.background)
-                .shadow(color: Color.primary.opacity(0.08), radius: 12, x: 0, y: 4)
-        )
+        .glassEffect(style: .regular)
         .padding(.horizontal, Spacing.md)
         .padding(.vertical, Spacing.sm)
     }

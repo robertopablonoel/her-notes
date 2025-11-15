@@ -38,8 +38,7 @@ struct SearchBarView: View {
             }
         }
         .padding(Spacing.md)
-        .background(Color.backgroundSecondary)
-        .cornerRadius(10)
+        .glassEffect(style: .thin, cornerRadius: BorderRadius.md)
         .padding(.horizontal, Spacing.md)
     }
 }

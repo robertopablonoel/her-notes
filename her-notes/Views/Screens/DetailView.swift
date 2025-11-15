@@ -22,13 +22,17 @@ struct DetailView: View {
 
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
-            // Starry Background (shows only for Starry Night theme)
-            if themeManager.currentTheme.hasAnimatedBackground {
-                StarryBackgroundView()
-            } else {
-                Color.background
-                    .ignoresSafeArea()
-            }
+            // Gradient Background
+            LinearGradient(
+                colors: [
+                    Color.background,
+                    Color.primaryLight.opacity(0.15),
+                    Color.background
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .ignoresSafeArea()
 
             VStack(spacing: 0) {
                 // Custom Navigation Header
@@ -54,11 +58,11 @@ struct DetailView: View {
                 }
                 .padding(.horizontal, Spacing.md)
                 .padding(.vertical, Spacing.md)
-                .background(Color.background)
+                .background(.ultraThinMaterial)
                 .overlay(
                     Rectangle()
                         .frame(height: 0.5)
-                        .foregroundColor(.border),
+                        .foregroundColor(.white.opacity(0.2)),
                     alignment: .bottom
                 )
 
@@ -114,9 +118,21 @@ struct DetailView: View {
                         .foregroundColor(.white)
                         .font(.system(size: 24))
                         .frame(width: 64, height: 64)
-                        .background(Color.primary)
-                        .clipShape(Circle())
-                        .shadow(color: Color.primary.opacity(0.3), radius: 12, x: 0, y: 4)
+                        .background(
+                            Circle()
+                                .fill(
+                                    LinearGradient(
+                                        colors: [Color.primary, Color.primary.opacity(0.8)],
+                                        startPoint: .topLeading,
+                                        endPoint: .bottomTrailing
+                                    )
+                                )
+                        )
+                        .overlay(
+                            Circle()
+                                .stroke(Color.white.opacity(0.3), lineWidth: 2)
+                        )
+                        .shadow(color: Color.primary.opacity(0.4), radius: 15, x: 0, y: 5)
                 }
                 .padding(Spacing.lg)
             }
@@ -257,7 +273,9 @@ struct TranscriptEntryView: View {
             .padding(.horizontal, Spacing.md)
             .padding(.vertical, Spacing.sm)
         }
+        .glassEffect(style: .thin, cornerRadius: BorderRadius.md)
         .buttonStyle(.plain)
+        .padding(.horizontal, Spacing.sm)
     }
 }
 
@@ -329,8 +347,7 @@ struct ChatTabView: View {
                 TextField("Message...", text: $viewModel.inputText)
                     .font(Typography.body)
                     .padding(Spacing.md)
-                    .background(Color.backgroundSecondary)
-                    .cornerRadius(BorderRadius.pill)
+                    .glassEffect(style: .thin, cornerRadius: BorderRadius.pill)
                     .disabled(viewModel.isSendingMessage)
 
                 Button(action: {
@@ -345,11 +362,11 @@ struct ChatTabView: View {
                 .disabled(!viewModel.canSendMessage)
             }
             .padding(Spacing.md)
-            .background(Color.background)
+            .background(.ultraThinMaterial)
             .overlay(
                 Rectangle()
                     .frame(height: 0.5)
-                    .foregroundColor(.border),
+                    .foregroundColor(.white.opacity(0.2)),
                 alignment: .top
             )
         }
@@ -372,8 +389,21 @@ struct ChatMessageView: View {
                 .font(Typography.body)
                 .foregroundColor(.textPrimary)
                 .padding(Spacing.md)
-                .background(message.type == .user ? Color.primary.opacity(0.1) : Color.backgroundSecondary)
-                .cornerRadius(BorderRadius.lg)
+                .background(
+                    Group {
+                        if message.type == .user {
+                            RoundedRectangle(cornerRadius: BorderRadius.lg)
+                                .fill(Color.primaryLight)
+                        } else {
+                            RoundedRectangle(cornerRadius: BorderRadius.lg)
+                                .fill(.regularMaterial)
+                        }
+                    }
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: BorderRadius.lg)
+                        .stroke(Color.white.opacity(0.2), lineWidth: 1)
+                )
 
             if message.type == .user {
                 Spacer()
@@ -392,11 +422,15 @@ struct SuggestedActionButton: View {
         Button(action: action) {
             Text(title)
                 .font(.system(size: 15))
-                .foregroundColor(.textPrimary)
+                .foregroundColor(.primary)
                 .padding(.horizontal, Spacing.md)
                 .padding(.vertical, Spacing.sm)
-                .background(Color.backgroundSecondary)
+                .background(Color.primaryLight)
                 .cornerRadius(BorderRadius.pill)
+                .overlay(
+                    RoundedRectangle(cornerRadius: BorderRadius.pill)
+                        .stroke(Color.primary.opacity(0.2), lineWidth: 1)
+                )
         }
     }
 }

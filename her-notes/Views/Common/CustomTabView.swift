@@ -22,10 +22,10 @@ struct CustomTabView: View {
                 }) {
                     Text(tabs[index])
                         .font(.system(size: 15, weight: .semibold))
-                        .foregroundColor(selectedTab == index ? .white : .primary)
+                        .foregroundColor(selectedTab == index ? .white : .textSecondary)
                         .padding(.horizontal, Spacing.md)
                         .padding(.vertical, Spacing.sm)
-                        .background(selectedTab == index ? Color.primary : Color.primaryLight)
+                        .background(selectedTab == index ? Color.primary : Color.clear)
                         .cornerRadius(BorderRadius.pill)
                 }
             }
@@ -33,6 +33,8 @@ struct CustomTabView: View {
         }
         .padding(.horizontal, Spacing.md)
         .padding(.vertical, Spacing.sm)
+        .glassEffect(style: .regular, cornerRadius: BorderRadius.md)
+        .padding(.horizontal, Spacing.md)
     }
 }
 

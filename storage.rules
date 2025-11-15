@@ -1,0 +1,11 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      // TODO: Add authentication requirement when Firebase Auth is implemented
+      // For now, allow access to test the functionality
+      allow read, write: if true;
+    }
+  }
+}

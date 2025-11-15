@@ -12,7 +12,7 @@ import Foundation
 final class TranscriptionService {
     static let shared = TranscriptionService()
 
-    private let openAIService = OpenAIService.shared
+    private let firebaseService = FirebaseService.shared
 
     private init() {}
 
@@ -20,107 +20,36 @@ final class TranscriptionService {
 
     /// Transcribe an audio file to text
     func transcribe(audioURL: URL, language: String? = nil) async throws -> Transcript {
-        // Call OpenAI Whisper API with verbose format for better reliability
-        let whisperResponse = try await openAIService.transcribeVerbose(audioURL: audioURL, language: language)
+        // Call Firebase Cloud Function for transcription
+        let text = try await firebaseService.transcribe(audioURL: audioURL)
 
-        let segments = whisperResponse.segments ?? []
-        print("🟡 Received \(segments.count) segments from Whisper")
+        print("🟡 Received transcription text: \(text.count) characters")
 
-        // Merge consecutive segments into larger blocks for better readability
-        let mergedEntries = mergeConsecutiveSegments(segments)
-        print("🟡 Merged into \(mergedEntries.count) transcript entries")
+        // Create a simple transcript entry from the text
+        let entries = parseTranscript(text)
+        print("🟡 Created \(entries.count) transcript entries")
 
-        // Calculate total duration for speaker
-        let totalDuration = whisperResponse.duration
+        // Estimate total duration (can be improved later)
+        let estimatedDuration = TimeInterval(entries.count * 10)
 
         let speaker = Speaker(
             id: 1,
             name: "Speaker 1",
             color: "#007AFF",
-            totalDuration: totalDuration,
-            segmentCount: mergedEntries.count
+            totalDuration: estimatedDuration,
+            segmentCount: entries.count
         )
 
         let transcript = Transcript(
             speakers: [speaker],
-            entries: mergedEntries,
-            language: whisperResponse.language,
+            entries: entries,
+            language: language ?? "en",
             confidence: 1.0
         )
 
-        print("🟡 Created transcript with \(mergedEntries.count) entries")
+        print("🟡 Created transcript with \(entries.count) entries")
 
         return transcript
-    }
-
-    /// Merge consecutive Whisper segments into larger blocks
-    /// Segments are merged if they're within 2 seconds of each other
-    private func mergeConsecutiveSegments(_ segments: [WhisperVerboseResponse.WhisperSegment]) -> [TranscriptEntry] {
-        guard !segments.isEmpty else {
-            return []
-        }
-
-        var mergedEntries: [TranscriptEntry] = []
-        var currentText = ""
-        var currentStartTime = segments[0].start
-        var currentEndTime = segments[0].end
-        var currentConfidenceSum = 0.0
-        var segmentCount = 0
-
-        let maxGapSeconds: TimeInterval = 2.0 // Merge if gap is less than 2 seconds
-
-        for (index, segment) in segments.enumerated() {
-            let gap = segment.start - currentEndTime
-
-            // If this is the first segment or gap is small, merge it
-            if index == 0 || gap <= maxGapSeconds {
-                currentText += (currentText.isEmpty ? "" : " ") + segment.text.trimmingCharacters(in: .whitespacesAndNewlines)
-                currentEndTime = segment.end
-                currentConfidenceSum += 1.0 - (segment.noSpeechProb ?? 0.0)
-                segmentCount += 1
-            } else {
-                // Gap is too large, create an entry and start a new one
-                let avgConfidence = segmentCount > 0 ? currentConfidenceSum / Double(segmentCount) : 1.0
-                let entry = TranscriptEntry(
-                    id: UUID().uuidString,
-                    speakerId: 1,
-                    speakerName: "Speaker 1",
-                    timestamp: currentStartTime,
-                    timestampDisplay: formatTimestamp(currentStartTime),
-                    text: currentText,
-                    startTime: currentStartTime,
-                    endTime: currentEndTime,
-                    confidence: avgConfidence
-                )
-                mergedEntries.append(entry)
-
-                // Start new segment
-                currentText = segment.text.trimmingCharacters(in: .whitespacesAndNewlines)
-                currentStartTime = segment.start
-                currentEndTime = segment.end
-                currentConfidenceSum = 1.0 - (segment.noSpeechProb ?? 0.0)
-                segmentCount = 1
-            }
-        }
-
-        // Add the last entry
-        if !currentText.isEmpty {
-            let avgConfidence = segmentCount > 0 ? currentConfidenceSum / Double(segmentCount) : 1.0
-            let entry = TranscriptEntry(
-                id: UUID().uuidString,
-                speakerId: 1,
-                speakerName: "Speaker 1",
-                timestamp: currentStartTime,
-                timestampDisplay: formatTimestamp(currentStartTime),
-                text: currentText,
-                startTime: currentStartTime,
-                endTime: currentEndTime,
-                confidence: avgConfidence
-            )
-            mergedEntries.append(entry)
-        }
-
-        return mergedEntries
     }
 
     /// Transcribe with progress updates

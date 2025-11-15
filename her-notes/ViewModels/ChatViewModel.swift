@@ -23,7 +23,7 @@ final class ChatViewModel {
 
     // MARK: - Services
     private let storageService: StorageService
-    private let openAIService = OpenAIService.shared
+    private let firebaseService = FirebaseService.shared
 
     // MARK: - Computed Properties
     var canSendMessage: Bool {
@@ -102,49 +102,28 @@ final class ChatViewModel {
 
     // MARK: - AI Integration
     private func getAIResponse(for message: String) async throws -> String {
-        // Build context from transcript and notes
-        var context = "You are a helpful assistant that answers questions about a meeting.\n\n"
-
-        // Add transcript if available
+        // Prepare transcript text if available
+        var transcriptText: String?
         if let transcript = minute.transcript {
-            let transcriptText = transcript.entries.map { entry in
+            transcriptText = transcript.entries.map { entry in
                 "\(entry.speakerName) (\(entry.timestampDisplay)): \(entry.text)"
             }.joined(separator: "\n\n")
-            context += "TRANSCRIPT:\n\(transcriptText)\n\n"
         }
 
-        // Add notes if available
-        if let notes = minute.notes {
-            context += "MEETING NOTES:\n\(notes.markdown)\n\n"
+        // Prepare notes text if available
+        let notesText = minute.notes?.markdown
+
+        // Build conversation history for Firebase function
+        let conversationHistory = messages.suffix(10).map { msg in
+            ["type": msg.type == .user ? "user" : "ai", "content": msg.content]
         }
 
-        context += "Based on the above information, please answer the following question accurately and concisely."
-
-        // Build conversation history
-        var conversationMessages: [ChatCompletionRequest.Message] = [
-            ChatCompletionRequest.Message(role: "system", content: context)
-        ]
-
-        // Add previous messages for context (last 10 messages)
-        let recentMessages = messages.suffix(10)
-        for msg in recentMessages {
-            let role = msg.type == .user ? "user" : "assistant"
-            conversationMessages.append(
-                ChatCompletionRequest.Message(role: role, content: msg.content)
-            )
-        }
-
-        // Add current message
-        conversationMessages.append(
-            ChatCompletionRequest.Message(role: "user", content: message)
-        )
-
-        // Call OpenAI API
-        let response = try await openAIService.chatCompletion(
-            messages: conversationMessages,
-            model: "gpt-4o-mini",
-            temperature: 0.7,
-            maxTokens: 500
+        // Call Firebase Cloud Function
+        let response = try await firebaseService.chat(
+            transcript: transcriptText,
+            notes: notesText,
+            messages: conversationHistory,
+            question: message
         )
 
         return response

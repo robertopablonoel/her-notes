@@ -13,7 +13,6 @@ enum ThemeType: String, CaseIterable, Identifiable {
     case mintFresh = "Mint Fresh"
     case peachyKeen = "Peachy Keen"
     case roseGold = "Rose Gold"
-    case starryNight = "Starry Night"
 
     var id: String { rawValue }
 
@@ -109,24 +108,6 @@ enum ThemeType: String, CaseIterable, Identifiable {
                 warning: Color(hex: "FFB74D"),
                 info: Color(hex: "FFD54F")
             )
-        case .starryNight:
-            return ThemeColors(
-                primary: Color(hex: "9D8FE8"),  // Soft periwinkle
-                primaryLight: Color(hex: "1A1A2E").opacity(0.3),  // Very transparent
-                primaryDark: Color(hex: "6B5FCD"),  // Deeper periwinkle
-                background: Color.clear,  // Transparent - stars show through
-                backgroundSecondary: Color(hex: "1A1A2E").opacity(0.85),  // More opaque for legibility
-                backgroundTertiary: Color(hex: "0F3460").opacity(0.7),  // More opaque
-                textPrimary: Color(hex: "FFFFFF"),  // Pure white
-                textSecondary: Color(hex: "E8E8F0"),  // Brighter lavender white for better contrast
-                textTertiary: Color(hex: "B0B0C8"),  // Lighter muted lavender
-                border: Color(hex: "4A4A6E").opacity(0.5),  // More visible border
-                borderLight: Color(hex: "6A6A8E").opacity(0.3),  // Slightly more visible
-                success: Color(hex: "7DCEA0"),  // Soft mint
-                error: Color(hex: "F8A7BA"),  // Soft pink
-                warning: Color(hex: "FFD88A"),  // Soft gold
-                info: Color(hex: "A8C8E8")  // Soft sky blue
-            )
         }
     }
 
@@ -137,7 +118,6 @@ enum ThemeType: String, CaseIterable, Identifiable {
         case .mintFresh: return "🌿"
         case .peachyKeen: return "🍑"
         case .roseGold: return "✨"
-        case .starryNight: return "🌙"
         }
     }
 
@@ -148,12 +128,11 @@ enum ThemeType: String, CaseIterable, Identifiable {
         case .mintFresh: return "Fresh and calming mint greens"
         case .peachyKeen: return "Warm and cozy peachy oranges"
         case .roseGold: return "Elegant and luxurious gold tones"
-        case .starryNight: return "Mystical dark blues with celestial vibes"
         }
     }
 
     var hasAnimatedBackground: Bool {
-        self == .starryNight
+        false
     }
 }
 

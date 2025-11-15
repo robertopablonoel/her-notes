@@ -12,7 +12,7 @@ import Foundation
 final class SummarizationService {
     static let shared = SummarizationService()
 
-    private let openAIService = OpenAIService.shared
+    private let firebaseService = FirebaseService.shared
 
     private init() {}
 
@@ -25,8 +25,8 @@ final class SummarizationService {
             "[\(entry.timestampDisplay)] \(entry.speakerName): \(entry.text)"
         }.joined(separator: "\n\n")
 
-        // Generate minutes using OpenAI
-        let minutesMarkdown = try await openAIService.generateMinutes(from: transcriptText)
+        // Generate minutes using Firebase Cloud Function
+        let minutesMarkdown = try await firebaseService.summarize(transcript: transcriptText)
 
         // Parse the markdown into structured notes
         let notes = parseMarkdownToNotes(minutesMarkdown)
@@ -131,17 +131,13 @@ final class SummarizationService {
             "[\(entry.timestampDisplay)] \(entry.speakerName): \(entry.text)"
         }.joined(separator: "\n\n")
 
-        let messages = [
-            ChatCompletionRequest.Message(
-                role: "system",
-                content: "You are a helpful assistant that summarizes meeting transcripts based on user instructions."
-            ),
-            ChatCompletionRequest.Message(
-                role: "user",
-                content: "Transcript:\n\(transcriptText)\n\nInstructions:\n\(instructions)"
-            )
-        ]
-
-        return try await openAIService.chatCompletion(messages: messages)
+        // Use Firebase chat function for custom summarization
+        let question = "Summarize this meeting based on these instructions:\n\(instructions)"
+        return try await firebaseService.chat(
+            transcript: transcriptText,
+            notes: nil,
+            messages: [],
+            question: question
+        )
     }
 }

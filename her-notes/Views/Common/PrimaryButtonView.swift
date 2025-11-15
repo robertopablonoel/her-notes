@@ -39,7 +39,13 @@ struct PrimaryButtonView: View {
             .frame(maxWidth: .infinity)
             .frame(height: 56)
             .background(variant == .primary ? Color.primary : Color.primaryLight)
-            .cornerRadius(BorderRadius.md)
+            .cornerRadius(BorderRadius.lg)
+            .shadow(
+                color: variant == .primary ? Color.primary.opacity(0.3) : Color.clear,
+                radius: 10,
+                x: 0,
+                y: 4
+            )
         }
         .disabled(isDisabled || isLoading)
         .opacity(isDisabled ? 0.5 : 1.0)

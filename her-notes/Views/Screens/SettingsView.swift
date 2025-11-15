@@ -15,13 +15,17 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                // Starry Background (shows only for Starry Night theme)
-                if themeManager.currentTheme.hasAnimatedBackground {
-                    StarryBackgroundView()
-                } else {
-                    Color.background
-                        .ignoresSafeArea()
-                }
+                // Gradient Background
+                LinearGradient(
+                    colors: [
+                        Color.background,
+                        Color.primaryLight.opacity(0.1),
+                        Color.background
+                    ],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+                .ignoresSafeArea()
 
                 ScrollView {
                 VStack(spacing: 0) {
@@ -49,12 +53,7 @@ struct SettingsView: View {
                             }
                             .padding(Spacing.md)
                         }
-                        .background(
-                            themeManager.currentTheme.hasAnimatedBackground
-                            ? Color(hex: "1A1A2E").opacity(0.95)
-                            : Color.backgroundSecondary
-                        )
-                        .cornerRadius(BorderRadius.lg)
+                        .glassEffect(style: .regular)
                         .padding(.horizontal, Spacing.md)
                     }
 
@@ -98,12 +97,7 @@ struct SettingsView: View {
                                 .padding(.leading, 56)
                             SettingsRow(icon: "heart.fill", title: "Made with", value: "Love")
                         }
-                        .background(
-                            themeManager.currentTheme.hasAnimatedBackground
-                            ? Color(hex: "1A1A2E").opacity(0.95)  // More opaque for starry night
-                            : Color.backgroundSecondary
-                        )
-                        .cornerRadius(BorderRadius.lg)
+                        .glassEffect(style: .regular)
                         .padding(.horizontal, Spacing.md)
                     }
 
@@ -114,7 +108,6 @@ struct SettingsView: View {
             }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.large)
-            .preferredColorScheme(themeManager.currentTheme.hasAnimatedBackground ? .dark : .light)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button(action: { dismiss() }) {

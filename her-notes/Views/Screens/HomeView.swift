@@ -15,13 +15,17 @@ struct HomeView: View {
     var body: some View {
         NavigationStack {
             ZStack(alignment: .bottom) {
-                // Starry Background (shows only for Starry Night theme)
-                if themeManager.currentTheme.hasAnimatedBackground {
-                    StarryBackgroundView()
-                } else {
-                    Color.background
-                        .ignoresSafeArea()
-                }
+                // Gradient Background
+                LinearGradient(
+                    colors: [
+                        Color.background,
+                        Color.primaryLight.opacity(0.1),
+                        Color.background
+                    ],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+                .ignoresSafeArea()
 
                 VStack(spacing: 0) {
                     // Header
@@ -31,33 +35,29 @@ struct HomeView: View {
                             .foregroundColor(.primary)
                             .padding(.horizontal, Spacing.md)
                             .padding(.vertical, Spacing.sm)
+                            .background(Color.primaryLight)
+                            .cornerRadius(BorderRadius.pill)
                             .overlay(
-                                RoundedRectangle(cornerRadius: BorderRadius.sm)
-                                    .stroke(Color.primary, lineWidth: 1.5)
+                                RoundedRectangle(cornerRadius: BorderRadius.pill)
+                                    .stroke(Color.primary, lineWidth: 1)
                             )
 
                         Spacer()
 
                         Button(action: {
-                            Task {
-                                await viewModel.createSampleMinute()
-                            }
-                        }) {
-                            Image(systemName: "questionmark.circle")
-                                .foregroundColor(.textSecondary)
-                                .font(.system(size: 24))
-                        }
-
-                        Button(action: {
                             viewModel.showSettings()
                         }) {
                             Image(systemName: "gearshape")
-                                .foregroundColor(.textSecondary)
-                                .font(.system(size: 24))
+                                .foregroundColor(.primary)
+                                .font(.system(size: 22))
+                                .frame(width: 40, height: 40)
+                                .background(Color.primaryLight)
+                                .clipShape(Circle())
                         }
                     }
                     .padding(.horizontal, Spacing.md)
-                    .padding(.vertical, Spacing.md)
+                    .padding(.top, Spacing.md)
+                    .padding(.bottom, Spacing.sm)
 
                     // Main Content
                     if !viewModel.hasMinutes {
@@ -78,8 +78,8 @@ struct HomeView: View {
                                     viewModel.showTagCreation()
                                 }) {
                                     HStack(spacing: Spacing.sm) {
-                                        Image(systemName: "plus")
-                                            .font(.system(size: 12, weight: .semibold))
+                                        Image(systemName: "plus.circle.fill")
+                                            .font(.system(size: 16))
                                         Text("Create tag")
                                             .font(.system(size: 15, weight: .medium))
                                     }
