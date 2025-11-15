@@ -119,6 +119,7 @@ final class ProcessingViewModel {
             // Step 5: Complete
             print("🔵 Step 5: Complete")
             await updateProgress(step: .completed, message: "Processing complete!")
+            progress = 1.0  // Set to 100% for completion
             minute.status = .completed
             try storageService.updateMinute(minute)
             print("🔵 All processing complete!")

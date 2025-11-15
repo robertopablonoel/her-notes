@@ -11,16 +11,18 @@ import SwiftData
 struct ProcessingView: View {
     let minuteId: String
     let audioFileURL: URL?
+    let onComplete: () -> Void
     @State private var viewModel: ProcessingViewModel?
     @State private var hasStartedProcessing = false
     @State private var minute: Minute?
     @Environment(\.dismiss) var dismiss
     @Environment(\.modelContext) private var modelContext
 
-    init(minuteId: String, audioFileURL: URL? = nil) {
+    init(minuteId: String, audioFileURL: URL? = nil, onComplete: @escaping () -> Void = {}) {
         print("🟢 ProcessingView init called with ID: \(minuteId)")
         self.minuteId = minuteId
         self.audioFileURL = audioFileURL
+        self.onComplete = onComplete
     }
 
     private func fetchMinute() {
@@ -74,50 +76,40 @@ struct ProcessingView: View {
                 }
             }
         }
+        .onChange(of: viewModel?.currentStep) { oldValue, newValue in
+            // Auto-dismiss when processing reaches completed step
+            if newValue == .completed, let vm = viewModel, vm.isComplete {
+                print("🟢 Processing complete, auto-dismissing in 1 second...")
+                Task {
+                    try? await Task.sleep(for: .seconds(1))
+                    onComplete()
+                }
+            }
+        }
     }
 
     @ViewBuilder
     private func contentView(viewModel: ProcessingViewModel, minute: Minute) -> some View {
         VStack(spacing: 0) {
-            // Debug - always visible
-            Text("PROCESSING VIEW LOADED")
-                .foregroundColor(.red)
-                .font(.system(size: 20, weight: .bold))
-                .padding()
-
             // Header
             HStack {
                 Spacer()
-                Text("her-notes")
-                    .font(Typography.h3)
-                    .foregroundColor(.textPrimary)
-                Spacer()
-            }
-            .overlay(
                 Button(action: {
                     if viewModel.isComplete {
-                        dismiss()
+                        onComplete()
                     } else {
                         // TODO: Show confirmation dialog
                         viewModel.cancel()
-                        dismiss()
+                        onComplete()
                     }
                 }) {
                     Image(systemName: "xmark")
                         .foregroundColor(.textSecondary)
                         .font(.system(size: 20))
                 }
-                .padding(.trailing, Spacing.md),
-                alignment: .trailing
-            )
+            }
+            .padding(.horizontal, Spacing.md)
             .padding(.vertical, Spacing.md)
-            .background(Color.background)
-            .overlay(
-                Rectangle()
-                    .frame(height: 0.5)
-                    .foregroundColor(.border),
-                alignment: .bottom
-            )
 
             Spacer()
 
@@ -180,23 +172,6 @@ struct ProcessingView: View {
                             .cornerRadius(BorderRadius.md)
                     }
                 }
-            }
-
-            // Done Button (shown when complete)
-            if viewModel.isComplete {
-                Button(action: {
-                    dismiss()
-                }) {
-                    Text("View Notes")
-                        .font(Typography.body)
-                        .foregroundColor(.white)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, Spacing.md)
-                        .background(Color.primary)
-                        .cornerRadius(BorderRadius.md)
-                }
-                .padding(.horizontal, Spacing.xl)
-                .padding(.top, Spacing.lg)
             }
 
             Spacer()

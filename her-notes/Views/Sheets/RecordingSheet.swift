@@ -216,7 +216,15 @@ struct RecordingSheet: View {
 
             print("🟠 Generated title: \(title)")
             print("🟠 Calling onComplete callback...")
-            onComplete(url, title, duration)
+
+            // Call completion on main thread and ensure it completes before dismissing
+            await MainActor.run {
+                onComplete(url, title, duration)
+            }
+
+            // Small delay to ensure ProcessingView is set up before dismissing
+            try? await Task.sleep(for: .milliseconds(100))
+
             print("🟠 Dismissing RecordingSheet...")
             dismiss()
         }

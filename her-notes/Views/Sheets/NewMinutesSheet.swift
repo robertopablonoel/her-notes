@@ -88,7 +88,7 @@ struct NewMinutesSheet: View {
         .sheet(isPresented: $showRecordingSheet) {
             RecordingSheet { url, title, duration in
                 Task {
-                    await handleRecordingComplete(url: url, title: title, duration: duration)
+                    handleRecordingComplete(url: url, title: title, duration: duration)
                 }
             }
         }
@@ -100,16 +100,16 @@ struct NewMinutesSheet: View {
             handleFileImport(result: result)
         }
         .fullScreenCover(item: $processingMinuteId) { minuteIdWrapper in
-            ProcessingView(minuteId: minuteIdWrapper.id)
-                .onDisappear {
-                    // Dismiss the parent sheet after processing completes
-                    dismiss()
-                }
+            ProcessingView(minuteId: minuteIdWrapper.id) {
+                // When user taps "View Notes", dismiss processing view and parent sheet
+                processingMinuteId = nil
+                dismiss()
+            }
         }
     }
 
     // MARK: - Actions
-    private func handleRecordingComplete(url: URL, title: String, duration: TimeInterval) async {
+    private func handleRecordingComplete(url: URL, title: String, duration: TimeInterval) {
         print("🟡 handleRecordingComplete called")
         print("🟡 URL: \(url)")
         print("🟡 Title: \(title)")
@@ -136,12 +136,10 @@ struct NewMinutesSheet: View {
             try StorageService.shared.saveMinute(minute)
             print("🟡 Minute saved successfully")
 
-            // Show processing view - ensure on main thread
-            await MainActor.run {
-                processingMinuteId = ProcessingMinuteId(id: minute.id)
-                print("🟡 Set processingMinuteId: \(minute.id)")
-                print("🟡 This will automatically trigger fullScreenCover")
-            }
+            // Show processing view
+            processingMinuteId = ProcessingMinuteId(id: minute.id)
+            print("🟡 Set processingMinuteId: \(minute.id)")
+            print("🟡 This will automatically trigger fullScreenCover")
         } catch {
             print("🔴 Failed to save minute: \(error)")
         }
