@@ -194,27 +194,32 @@ struct RecordingSheet: View {
 
     private func handleSave() {
         print("🟠 RecordingSheet handleSave called")
-        guard let url = viewModel.recordingURL else {
-            print("🔴 ERROR: No recording URL!")
-            return
+
+        Task {
+            // Stop the recording first to finalize the file
+            print("🟠 Stopping recording to finalize file...")
+            guard let url = await viewModel.stopRecording() else {
+                print("🔴 ERROR: Failed to stop recording!")
+                return
+            }
+
+            print("🟠 Recording URL: \(url)")
+
+            let duration = viewModel.recordingDuration
+            print("🟠 Recording duration: \(duration) seconds (\(Int(duration) / 60) min, \(Int(duration) % 60) sec)")
+
+            // Auto-generate title with current date/time
+            let formatter = DateFormatter()
+            formatter.dateStyle = .medium
+            formatter.timeStyle = .short
+            let title = "Recording \(formatter.string(from: Date()))"
+
+            print("🟠 Generated title: \(title)")
+            print("🟠 Calling onComplete callback...")
+            onComplete(url, title, duration)
+            print("🟠 Dismissing RecordingSheet...")
+            dismiss()
         }
-
-        print("🟠 Recording URL: \(url)")
-
-        let duration = viewModel.recordingDuration
-        print("🟠 Recording duration: \(duration) seconds (\(Int(duration) / 60) min, \(Int(duration) % 60) sec)")
-
-        // Auto-generate title with current date/time
-        let formatter = DateFormatter()
-        formatter.dateStyle = .medium
-        formatter.timeStyle = .short
-        let title = "Recording \(formatter.string(from: Date()))"
-
-        print("🟠 Generated title: \(title)")
-        print("🟠 Calling onComplete callback...")
-        onComplete(url, title, duration)
-        print("🟠 Dismissing RecordingSheet...")
-        dismiss()
     }
 }
 
