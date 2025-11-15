@@ -6,6 +6,14 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		A8A21BD52EC90D0700ED4541 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = A8A21BD42EC90D0700ED4541 /* GoogleService-Info.plist */; };
+		A8A21BD82EC9244900ED4541 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = A8A21BD72EC9244900ED4541 /* FirebaseAuth */; };
+		A8A21BDA2EC9244900ED4541 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = A8A21BD92EC9244900ED4541 /* FirebaseCore */; };
+		A8A21BDC2EC9244900ED4541 /* FirebaseFunctions in Frameworks */ = {isa = PBXBuildFile; productRef = A8A21BDB2EC9244900ED4541 /* FirebaseFunctions */; };
+		A8A21BDE2EC9244900ED4541 /* FirebaseStorage in Frameworks */ = {isa = PBXBuildFile; productRef = A8A21BDD2EC9244900ED4541 /* FirebaseStorage */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		A8A21A9E2EC7B83100ED4541 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -27,6 +35,7 @@
 		A8A21A8D2EC7B83000ED4541 /* her-notes.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "her-notes.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		A8A21A9D2EC7B83100ED4541 /* her-notesTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "her-notesTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		A8A21AA72EC7B83100ED4541 /* her-notesUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "her-notesUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		A8A21BD42EC90D0700ED4541 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -52,6 +61,10 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A8A21BDC2EC9244900ED4541 /* FirebaseFunctions in Frameworks */,
+				A8A21BDE2EC9244900ED4541 /* FirebaseStorage in Frameworks */,
+				A8A21BDA2EC9244900ED4541 /* FirebaseCore in Frameworks */,
+				A8A21BD82EC9244900ED4541 /* FirebaseAuth in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -75,6 +88,7 @@
 		A8A21A842EC7B83000ED4541 = {
 			isa = PBXGroup;
 			children = (
+				A8A21BD42EC90D0700ED4541 /* GoogleService-Info.plist */,
 				A8A21A8F2EC7B83000ED4541 /* her-notes */,
 				A8A21AA02EC7B83100ED4541 /* her-notesTests */,
 				A8A21AAA2EC7B83100ED4541 /* her-notesUITests */,
@@ -112,6 +126,10 @@
 			);
 			name = "her-notes";
 			packageProductDependencies = (
+				A8A21BD72EC9244900ED4541 /* FirebaseAuth */,
+				A8A21BD92EC9244900ED4541 /* FirebaseCore */,
+				A8A21BDB2EC9244900ED4541 /* FirebaseFunctions */,
+				A8A21BDD2EC9244900ED4541 /* FirebaseStorage */,
 			);
 			productName = "her-notes";
 			productReference = A8A21A8D2EC7B83000ED4541 /* her-notes.app */;
@@ -195,6 +213,9 @@
 			);
 			mainGroup = A8A21A842EC7B83000ED4541;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				A8A21BD62EC922F800ED4541 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = A8A21A8E2EC7B83000ED4541 /* Products */;
 			projectDirPath = "";
@@ -212,6 +233,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A8A21BD52EC90D0700ED4541 /* GoogleService-Info.plist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -558,6 +580,40 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		A8A21BD62EC922F800ED4541 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 12.6.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A8A21BD72EC9244900ED4541 /* FirebaseAuth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A8A21BD62EC922F800ED4541 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAuth;
+		};
+		A8A21BD92EC9244900ED4541 /* FirebaseCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A8A21BD62EC922F800ED4541 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCore;
+		};
+		A8A21BDB2EC9244900ED4541 /* FirebaseFunctions */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A8A21BD62EC922F800ED4541 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseFunctions;
+		};
+		A8A21BDD2EC9244900ED4541 /* FirebaseStorage */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A8A21BD62EC922F800ED4541 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseStorage;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = A8A21A852EC7B83000ED4541 /* Project object */;
 }

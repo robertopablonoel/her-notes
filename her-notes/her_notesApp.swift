@@ -8,12 +8,16 @@
 import SwiftUI
 import SwiftData
 import AVFoundation
+import FirebaseCore
 
 @main
 struct her_notesApp: App {
     @State private var storageService = StorageService.shared
 
     init() {
+        // Initialize Firebase
+        FirebaseApp.configure()
+
         // Load environment variables from .env file
         EnvironmentLoader.load()
 

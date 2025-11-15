@@ -23,7 +23,7 @@ final class ChatViewModel {
 
     // MARK: - Services
     private let storageService: StorageService
-    // TODO: Add AIService in Phase 4
+    private let openAIService = OpenAIService.shared
 
     // MARK: - Computed Properties
     var canSendMessage: Bool {
@@ -100,22 +100,54 @@ final class ChatViewModel {
         await sendMessage()
     }
 
-    // MARK: - AI Integration (Placeholder)
+    // MARK: - AI Integration
     private func getAIResponse(for message: String) async throws -> String {
-        // TODO: Implement in Phase 4 with AIService
-        // For now, return a placeholder response
+        // Build context from transcript and notes
+        var context = "You are a helpful assistant that answers questions about a meeting.\n\n"
 
-        // Simulate network delay
-        try await Task.sleep(for: .seconds(1))
-
-        // Generate context-aware placeholder response
-        if message.lowercased().contains("summary") || message.lowercased().contains("summarize") {
-            return "Based on the meeting notes, here's a summary:\n\n• Main topics discussed\n• Key decisions made\n• Action items assigned\n\nThis is a placeholder response. AI integration will be implemented in Phase 4."
-        } else if message.lowercased().contains("action") {
-            return "Here are the action items from this meeting:\n\n1. Follow up on project timeline\n2. Schedule next meeting\n3. Review documentation\n\nThis is a placeholder response. AI integration will be implemented in Phase 4."
-        } else {
-            return "I understand your question: \"\(message)\"\n\nThis is a placeholder response. Full AI chat functionality will be implemented in Phase 4 with access to your meeting transcript and notes."
+        // Add transcript if available
+        if let transcript = minute.transcript {
+            let transcriptText = transcript.entries.map { entry in
+                "\(entry.speakerName) (\(entry.timestampDisplay)): \(entry.text)"
+            }.joined(separator: "\n\n")
+            context += "TRANSCRIPT:\n\(transcriptText)\n\n"
         }
+
+        // Add notes if available
+        if let notes = minute.notes {
+            context += "MEETING NOTES:\n\(notes.markdown)\n\n"
+        }
+
+        context += "Based on the above information, please answer the following question accurately and concisely."
+
+        // Build conversation history
+        var conversationMessages: [ChatCompletionRequest.Message] = [
+            ChatCompletionRequest.Message(role: "system", content: context)
+        ]
+
+        // Add previous messages for context (last 10 messages)
+        let recentMessages = messages.suffix(10)
+        for msg in recentMessages {
+            let role = msg.type == .user ? "user" : "assistant"
+            conversationMessages.append(
+                ChatCompletionRequest.Message(role: role, content: msg.content)
+            )
+        }
+
+        // Add current message
+        conversationMessages.append(
+            ChatCompletionRequest.Message(role: "user", content: message)
+        )
+
+        // Call OpenAI API
+        let response = try await openAIService.chatCompletion(
+            messages: conversationMessages,
+            model: "gpt-4o-mini",
+            temperature: 0.7,
+            maxTokens: 500
+        )
+
+        return response
     }
 
     // MARK: - Suggested Actions

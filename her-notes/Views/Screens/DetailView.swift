@@ -105,19 +105,21 @@ struct DetailView: View {
                 .tabViewStyle(.page(indexDisplayMode: .never))
             }
 
-            // Floating Play Button
-            Button(action: {
-                viewModel.togglePlayback()
-            }) {
-                Image(systemName: viewModel.isPlaying ? "pause.fill" : "play.fill")
-                    .foregroundColor(.white)
-                    .font(.system(size: 24))
-                    .frame(width: 64, height: 64)
-                    .background(Color.primary)
-                    .clipShape(Circle())
-                    .shadow(color: Color.primary.opacity(0.3), radius: 12, x: 0, y: 4)
+            // Floating Play Button (hidden on chat tab)
+            if viewModel.selectedTab != .chat {
+                Button(action: {
+                    viewModel.togglePlayback()
+                }) {
+                    Image(systemName: viewModel.isPlaying ? "pause.fill" : "play.fill")
+                        .foregroundColor(.white)
+                        .font(.system(size: 24))
+                        .frame(width: 64, height: 64)
+                        .background(Color.primary)
+                        .clipShape(Circle())
+                        .shadow(color: Color.primary.opacity(0.3), radius: 12, x: 0, y: 4)
+                }
+                .padding(Spacing.lg)
             }
-            .padding(Spacing.lg)
         }
         .navigationBarHidden(true)
         .task {
@@ -148,28 +150,11 @@ struct NotesTabView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.lg) {
                 if let notes = minute.notes {
-                    // Display actual notes from the minute
-                    ForEach(notes.sections) { section in
-                        switch section.type {
-                        case .heading:
-                            Text(section.content)
-                                .font(Typography.h2)
-                                .foregroundColor(.textPrimary)
-                                .padding(.top, section.level == 1 ? 0 : Spacing.md)
-                        case .paragraph:
-                            Text(section.content)
-                                .font(Typography.body)
-                                .foregroundColor(.textPrimary)
-                        case .list:
-                            if let items = section.items {
-                                VStack(alignment: .leading, spacing: Spacing.sm) {
-                                    ForEach(items, id: \.self) { item in
-                                        BulletPoint(text: item)
-                                    }
-                                }
-                            }
-                        }
-                    }
+                    // Render markdown using SwiftUI's built-in support
+                    Text(.init(notes.markdown))
+                        .font(Typography.body)
+                        .foregroundColor(.textPrimary)
+                        .textSelection(.enabled)
                 } else {
                     // Placeholder when no notes available
                     EmptyStateView(
