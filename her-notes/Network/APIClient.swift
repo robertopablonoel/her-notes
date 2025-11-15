@@ -126,6 +126,12 @@ final class APIClient {
                 let decoded = try decoder.decode(T.self, from: data)
                 return decoded
             } catch {
+                // Print raw response for debugging
+                if let responseString = String(data: data, encoding: .utf8) {
+                    print("🔴 Failed to decode response. Raw response:")
+                    print(responseString.prefix(500)) // Print first 500 chars
+                }
+                print("🔴 Decoding error: \(error)")
                 throw APIError.decodingError(error)
             }
         } catch let error as APIError {
@@ -219,6 +225,12 @@ final class APIClient {
                 let decoded = try decoder.decode(T.self, from: data)
                 return decoded
             } catch {
+                // Print raw response for debugging
+                if let responseString = String(data: data, encoding: .utf8) {
+                    print("🔴 Failed to decode response. Raw response:")
+                    print(responseString.prefix(500)) // Print first 500 chars
+                }
+                print("🔴 Decoding error: \(error)")
                 throw APIError.decodingError(error)
             }
         } catch let error as APIError {

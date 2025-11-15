@@ -12,6 +12,34 @@ struct WhisperResponse: Codable {
     let text: String
 }
 
+struct WhisperVerboseResponse: Codable {
+    let task: String?
+    let language: String
+    let duration: Double
+    let text: String
+    let segments: [WhisperSegment]?
+
+    struct WhisperSegment: Codable {
+        let id: Int
+        let seek: Int?
+        let start: Double
+        let end: Double
+        let text: String
+        let tokens: [Int]?
+        let temperature: Double?
+        let avgLogprob: Double?
+        let compressionRatio: Double?
+        let noSpeechProb: Double?
+
+        enum CodingKeys: String, CodingKey {
+            case id, seek, start, end, text, tokens, temperature
+            case avgLogprob = "avg_logprob"
+            case compressionRatio = "compression_ratio"
+            case noSpeechProb = "no_speech_prob"
+        }
+    }
+}
+
 // MARK: - GPT Response Models
 struct ChatCompletionResponse: Codable {
     let id: String
@@ -89,6 +117,11 @@ final class OpenAIService {
     // MARK: - Whisper Transcription
 
     func transcribe(audioURL: URL, language: String? = nil) async throws -> String {
+        let verboseResponse = try await transcribeVerbose(audioURL: audioURL, language: language)
+        return verboseResponse.text
+    }
+
+    func transcribeVerbose(audioURL: URL, language: String? = nil) async throws -> WhisperVerboseResponse {
         guard let apiKey = apiKey, !apiKey.isEmpty else {
             throw APIError.missingAPIKey
         }
@@ -99,10 +132,12 @@ final class OpenAIService {
 
         // Read audio file
         let audioData = try Data(contentsOf: audioURL)
+        print("🟡 Audio file size: \(audioData.count / 1024) KB")
 
-        // Prepare additional fields
+        // Prepare additional fields - using verbose_json for more reliable responses
         var fields: [String: String] = [
-            "model": "whisper-1"
+            "model": "whisper-1",
+            "response_format": "verbose_json"
         ]
 
         if let language = language {
@@ -113,7 +148,8 @@ final class OpenAIService {
             "Authorization": "Bearer \(apiKey)"
         ]
 
-        let response: WhisperResponse = try await apiClient.uploadMultipartFormData(
+        print("🟡 Starting Whisper transcription with verbose_json format...")
+        let response: WhisperVerboseResponse = try await apiClient.uploadMultipartFormData(
             url: url,
             method: .post,
             headers: headers,
@@ -124,7 +160,13 @@ final class OpenAIService {
             additionalFields: fields
         )
 
-        return response.text
+        print("🟡 Whisper response received:")
+        print("🟡 - Language: \(response.language)")
+        print("🟡 - Duration: \(response.duration)s")
+        print("🟡 - Segments: \(response.segments?.count ?? 0)")
+        print("🟡 - Total text length: \(response.text.count) characters")
+
+        return response
     }
 
     // MARK: - GPT Chat Completion
