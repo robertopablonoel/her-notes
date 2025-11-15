@@ -10,7 +10,6 @@ import SwiftUI
 struct SettingsView: View {
     @Environment(\.dismiss) var dismiss
     @ObservedObject var themeManager = ThemeManager.shared
-    @AppStorage("openai_api_key") private var openAIKey: String = ""
 
     var body: some View {
         NavigationStack {
@@ -29,34 +28,6 @@ struct SettingsView: View {
 
                 ScrollView {
                 VStack(spacing: 0) {
-                    // API Keys Section
-                    VStack(alignment: .leading, spacing: Spacing.md) {
-                        Text("API Keys")
-                            .font(.system(size: 13, weight: .semibold))
-                            .foregroundColor(.textSecondary)
-                            .textCase(.uppercase)
-                            .padding(.horizontal, Spacing.md)
-                            .padding(.top, Spacing.md)
-
-                        VStack(spacing: 0) {
-                            VStack(alignment: .leading, spacing: Spacing.sm) {
-                                Text("OpenAI API Key")
-                                    .font(.system(size: 14, weight: .medium))
-                                    .foregroundColor(.textPrimary)
-
-                                SecureField("sk-...", text: $openAIKey)
-                                    .font(.system(size: 14, design: .monospaced))
-                                    .textFieldStyle(.plain)
-                                    .padding(Spacing.sm)
-                                    .background(Color.background)
-                                    .cornerRadius(BorderRadius.sm)
-                            }
-                            .padding(Spacing.md)
-                        }
-                        .glassEffect(style: .regular)
-                        .padding(.horizontal, Spacing.md)
-                    }
-
                     // Theme Section
                     VStack(alignment: .leading, spacing: Spacing.md) {
                         Text("Theme")

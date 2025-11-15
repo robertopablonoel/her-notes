@@ -84,17 +84,14 @@ enum Config {
             }
         }
 
-        /// OpenAI API Key
+        /// OpenAI API Key - DEPRECATED: Now managed in Firebase Cloud Functions
+        /// All AI operations go through Firebase backend, not direct API calls
         static var openAIKey: String {
-            // Check UserDefaults first (from Settings screen)
-            if let key = UserDefaults.standard.string(forKey: "openai_api_key"), !key.isEmpty {
-                return key
-            }
-            // Check .env file
+            // This is kept for backwards compatibility but is not actively used
+            // The app uses Firebase Cloud Functions which store the key securely in Secret Manager
             if let key = EnvironmentLoader.get("OPENAI_API_KEY"), !key.isEmpty {
                 return key
             }
-            // Fall back to process environment variable
             return ProcessInfo.processInfo.environment["OPENAI_API_KEY"] ?? ""
         }
 
