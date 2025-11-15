@@ -7,6 +7,7 @@
 
 import SwiftUI
 import SwiftData
+import AVFoundation
 
 // Wrapper to make String ID Identifiable for fullScreenCover
 struct ProcessingMinuteId: Identifiable {
@@ -85,9 +86,9 @@ struct NewMinutesSheet: View {
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
         .sheet(isPresented: $showRecordingSheet) {
-            RecordingSheet { url, title in
+            RecordingSheet { url, title, duration in
                 Task {
-                    await handleRecordingComplete(url: url, title: title)
+                    await handleRecordingComplete(url: url, title: title, duration: duration)
                 }
             }
         }
@@ -99,7 +100,7 @@ struct NewMinutesSheet: View {
             handleFileImport(result: result)
         }
         .fullScreenCover(item: $processingMinuteId) { minuteIdWrapper in
-            ProcessingViewWrapper(minuteId: minuteIdWrapper.id)
+            ProcessingView(minuteId: minuteIdWrapper.id)
                 .onDisappear {
                     // Dismiss the parent sheet after processing completes
                     dismiss()
@@ -108,15 +109,16 @@ struct NewMinutesSheet: View {
     }
 
     // MARK: - Actions
-    private func handleRecordingComplete(url: URL, title: String) async {
+    private func handleRecordingComplete(url: URL, title: String, duration: TimeInterval) async {
         print("🟡 handleRecordingComplete called")
         print("🟡 URL: \(url)")
         print("🟡 Title: \(title)")
+        print("🟡 Duration from recorder: \(duration) seconds (\(Int(duration) / 60) min, \(Int(duration) % 60) sec)")
 
         // Create a new minute with the recording
         let minute = Minute(
             title: title,
-            duration: 0, // Will be calculated from audio file
+            duration: duration,
             audioUrl: url,
             metadata: MinuteMetadata(
                 recordingDate: Date(),
@@ -124,6 +126,8 @@ struct NewMinutesSheet: View {
                 source: .recording
             )
         )
+
+        print("🟡 Created Minute object with duration: \(minute.duration)")
 
         print("🟡 Created minute with ID: \(minute.id)")
 
@@ -153,9 +157,13 @@ struct NewMinutesSheet: View {
                 do {
                     let copiedURL = try await copyAudioFile(url)
 
+                    // Calculate audio duration
+                    let duration = await getAudioDuration(url: copiedURL)
+                    print("🟡 Imported file duration: \(duration) seconds")
+
                     let minute = Minute(
                         title: "Imported Audio",
-                        duration: 0,
+                        duration: duration,
                         audioUrl: copiedURL,
                         metadata: MinuteMetadata(
                             recordingDate: Date(),
@@ -208,6 +216,24 @@ struct NewMinutesSheet: View {
         }
         return fileSize
     }
+
+    private func getAudioDuration(url: URL) async -> TimeInterval {
+        print("🟡 getAudioDuration called with URL: \(url)")
+        print("🟡 File exists at URL: \(FileManager.default.fileExists(atPath: url.path))")
+
+        let asset = AVAsset(url: url)
+        do {
+            let duration = try await asset.load(.duration)
+            let seconds = CMTimeGetSeconds(duration)
+            print("🟡 CMTime duration: \(duration)")
+            print("🟡 Duration in seconds: \(seconds)")
+            return seconds
+        } catch {
+            print("🔴 Failed to load audio duration: \(error)")
+            print("🔴 Error type: \(type(of: error))")
+            return 0
+        }
+    }
 }
 
 struct OptionButtonView: View {
@@ -244,32 +270,6 @@ struct OptionButtonView: View {
             .background(Color.backgroundSecondary)
             .cornerRadius(BorderRadius.lg)
         }
-    }
-}
-
-// Wrapper to fetch minute by ID
-struct ProcessingViewWrapper: View {
-    let minuteId: String
-    @Environment(\.modelContext) private var modelContext
-
-    var body: some View {
-        if let minute = fetchMinute() {
-            ProcessingView(minute: minute)
-        } else {
-            VStack {
-                Text("Loading...")
-                    .foregroundColor(.textSecondary)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color.background)
-        }
-    }
-
-    private func fetchMinute() -> Minute? {
-        let fetchDescriptor = FetchDescriptor<Minute>(
-            predicate: #Predicate { $0.id == minuteId }
-        )
-        return try? modelContext.fetch(fetchDescriptor).first
     }
 }
 

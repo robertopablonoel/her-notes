@@ -142,6 +142,14 @@ struct HomeView: View {
         .task {
             await viewModel.loadMinutes()
         }
+        .onChange(of: viewModel.showNewNotesSheet) { oldValue, newValue in
+            // Reload minutes when returning from new notes sheet
+            if oldValue == true && newValue == false {
+                Task {
+                    await viewModel.loadMinutes()
+                }
+            }
+        }
     }
 }
 

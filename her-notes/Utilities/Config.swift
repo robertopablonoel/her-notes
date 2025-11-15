@@ -86,7 +86,16 @@ enum Config {
 
         /// OpenAI API Key
         static var openAIKey: String {
-            ProcessInfo.processInfo.environment["OPENAI_API_KEY"] ?? ""
+            // Check UserDefaults first (from Settings screen)
+            if let key = UserDefaults.standard.string(forKey: "openai_api_key"), !key.isEmpty {
+                return key
+            }
+            // Check .env file
+            if let key = EnvironmentLoader.get("OPENAI_API_KEY"), !key.isEmpty {
+                return key
+            }
+            // Fall back to process environment variable
+            return ProcessInfo.processInfo.environment["OPENAI_API_KEY"] ?? ""
         }
 
         /// Anthropic API Key

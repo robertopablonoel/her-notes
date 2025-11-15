@@ -14,6 +14,9 @@ struct her_notesApp: App {
     @State private var storageService = StorageService.shared
 
     init() {
+        // Load environment variables from .env file
+        EnvironmentLoader.load()
+
         // Request microphone permission on first launch
         requestMicrophonePermissionOnFirstLaunch()
     }

@@ -6,23 +6,78 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct ProcessingView: View {
-    let minute: Minute
+    let minuteId: String
     let audioFileURL: URL?
-    @State private var viewModel: ProcessingViewModel
+    @State private var viewModel: ProcessingViewModel?
+    @State private var hasStartedProcessing = false
+    @State private var minute: Minute?
     @Environment(\.dismiss) var dismiss
+    @Environment(\.modelContext) private var modelContext
 
-    init(minute: Minute, audioFileURL: URL? = nil) {
-        print("🟢 ProcessingView init called")
-        print("🟢 Minute ID: \(minute.id), Title: \(minute.title)")
-        print("🟢 Minute audioUrl: \(String(describing: minute.audioUrl))")
-        self.minute = minute
+    init(minuteId: String, audioFileURL: URL? = nil) {
+        print("🟢 ProcessingView init called with ID: \(minuteId)")
+        self.minuteId = minuteId
         self.audioFileURL = audioFileURL
-        _viewModel = State(initialValue: ProcessingViewModel(minute: minute))
+    }
+
+    private func fetchMinute() {
+        let fetchDescriptor = FetchDescriptor<Minute>(
+            predicate: #Predicate { $0.id == minuteId }
+        )
+        minute = try? modelContext.fetch(fetchDescriptor).first
+        if let minute = minute {
+            print("🟢 Fetched minute: \(minute.id), Title: \(minute.title)")
+            print("🟢 Minute audioUrl: \(String(describing: minute.audioUrl))")
+            viewModel = ProcessingViewModel(minute: minute)
+        }
     }
 
     var body: some View {
+        Group {
+            if let viewModel = viewModel, let minute = minute {
+                contentView(viewModel: viewModel, minute: minute)
+            } else {
+                VStack {
+                    Text("Loading...")
+                        .foregroundColor(.textSecondary)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Color.backgroundSecondary)
+            }
+        }
+        .onAppear {
+            if minute == nil {
+                fetchMinute()
+            }
+        }
+        .onChange(of: minute) { oldValue, newValue in
+            // When minute becomes available, start processing in a detached task
+            if let newValue = newValue, let viewModel = viewModel, !hasStartedProcessing {
+                hasStartedProcessing = true
+
+                print("🔵 Starting processing via onChange")
+                print("🔵 audioFileURL param: \(String(describing: audioFileURL))")
+                print("🔵 minute.audioUrl: \(String(describing: newValue.audioUrl))")
+
+                // Use detached task to avoid cancellation issues
+                Task.detached { @MainActor in
+                    let audioURL = audioFileURL ?? newValue.audioUrl
+                    if let audioURL = audioURL {
+                        print("🔵 Starting processing with URL: \(audioURL)")
+                        await viewModel.startProcessing(audioFileURL: audioURL)
+                    } else {
+                        print("🔴 ERROR: No audio URL found!")
+                    }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func contentView(viewModel: ProcessingViewModel, minute: Minute) -> some View {
         VStack(spacing: 0) {
             // Debug - always visible
             Text("PROCESSING VIEW LOADED")
@@ -147,20 +202,6 @@ struct ProcessingView: View {
             Spacer()
         }
         .background(Color.backgroundSecondary)
-        .task {
-            print("🔵 ProcessingView .task started")
-            print("🔵 audioFileURL param: \(String(describing: audioFileURL))")
-            print("🔵 minute.audioUrl: \(String(describing: minute.audioUrl))")
-
-            // Use provided audioFileURL or fall back to minute's audioUrl
-            let audioURL = audioFileURL ?? minute.audioUrl
-            if let audioURL = audioURL {
-                print("🔵 Starting processing with URL: \(audioURL)")
-                await viewModel.startProcessing(audioFileURL: audioURL)
-            } else {
-                print("🔴 ERROR: No audio URL found!")
-            }
-        }
     }
 }
 
@@ -223,17 +264,6 @@ struct ProcessingStepView: View {
 }
 
 #Preview {
-    ProcessingView(
-        minute: Minute(
-            title: "Test Recording",
-            duration: 1200,
-            metadata: MinuteMetadata(
-                recordingDate: Date(),
-                fileSize: 1024000,
-                source: .recording
-            )
-        ),
-        audioFileURL: nil
-    )
-    .modelContainer(StorageService.shared.modelContainer)
+    ProcessingView(minuteId: "preview-id", audioFileURL: nil)
+        .modelContainer(StorageService.shared.modelContainer)
 }

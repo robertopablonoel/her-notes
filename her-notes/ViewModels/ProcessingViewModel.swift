@@ -86,32 +86,46 @@ final class ProcessingViewModel {
 
     // MARK: - Processing Pipeline
     func startProcessing(audioFileURL: URL) async {
+        print("🔵 ProcessingViewModel startProcessing called")
+        print("🔵 Audio file URL: \(audioFileURL)")
         isProcessing = true
         errorMessage = nil
 
         do {
             // Step 1: Upload audio
+            print("🔵 Step 1: Upload audio")
             await updateProgress(step: .uploading, message: "Uploading audio file...")
             try await uploadAudio(audioFileURL)
+            print("🔵 Upload complete")
 
             // Step 2: Transcribe
+            print("🔵 Step 2: Transcribe audio")
             await updateProgress(step: .transcribing, message: "Transcribing audio...")
             try await transcribeAudio()
+            print("🔵 Transcription complete")
 
             // Step 3: Analyze
+            print("🔵 Step 3: Analyze content")
             await updateProgress(step: .analyzing, message: "Analyzing content...")
             try await analyzeContent()
+            print("🔵 Analysis complete")
 
             // Step 4: Generate notes
+            print("🔵 Step 4: Generate notes")
             await updateProgress(step: .generatingNotes, message: "Generating meeting notes...")
             try await generateNotes()
+            print("🔵 Note generation complete")
 
             // Step 5: Complete
+            print("🔵 Step 5: Complete")
             await updateProgress(step: .completed, message: "Processing complete!")
             minute.status = .completed
             try storageService.updateMinute(minute)
+            print("🔵 All processing complete!")
 
         } catch {
+            print("🔴 Processing error: \(error)")
+            print("🔴 Error details: \(error.localizedDescription)")
             errorMessage = "Processing failed: \(error.localizedDescription)"
             minute.status = .failed
             try? storageService.updateMinute(minute)
@@ -132,10 +146,13 @@ final class ProcessingViewModel {
 
     private func transcribeAudio() async throws {
         guard let audioUrl = minute.audioUrl else {
+            print("🔴 No audio URL found!")
             throw NSError(domain: "ProcessingViewModel", code: -1, userInfo: [
                 NSLocalizedDescriptionKey: "Audio URL not found"
             ])
         }
+
+        print("🔵 Calling TranscriptionService with URL: \(audioUrl)")
 
         // Transcribe audio with progress updates
         let transcript = try await transcriptionService.transcribeWithProgress(audioURL: audioUrl) { transcriptionProgress in
@@ -143,8 +160,11 @@ final class ProcessingViewModel {
                 // Map transcription progress to overall progress (0.1 to 0.6)
                 let progressRange = ProcessingStep.transcribing.progressRange
                 self.progress = progressRange.lowerBound + (transcriptionProgress * (progressRange.upperBound - progressRange.lowerBound))
+                print("🔵 Transcription progress: \(Int(transcriptionProgress * 100))%")
             }
         }
+
+        print("🔵 Got transcript with \(transcript.entries.count) entries")
 
         // Save transcript to minute
         minute.transcript = transcript
@@ -189,7 +209,7 @@ final class ProcessingViewModel {
         statusMessage = message
         progress = step.progressRange.lowerBound
 
-        // Update minute processing progress
+        // Update minute processing progress (but don't save to DB during processing)
         minute.processingProgress = ProcessingProgress(
             currentStep: step.rawValue,
             totalSteps: ProcessingStep.allCases.count,
@@ -197,7 +217,8 @@ final class ProcessingViewModel {
             stepName: step.title
         )
 
-        try? storageService.updateMinute(minute)
+        // Note: We don't save to SwiftData here to avoid triggering view re-renders
+        // The minute will be saved at major checkpoints (after transcription, after notes, etc.)
     }
 
     func retry() async {

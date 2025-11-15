@@ -39,9 +39,9 @@ struct ChatCompletionResponse: Codable {
     }
 
     struct Usage: Codable {
-        let promptTokens: Int
-        let completionTokens: Int
-        let totalTokens: Int
+        let promptTokens: Int?
+        let completionTokens: Int?
+        let totalTokens: Int?
 
         enum CodingKeys: String, CodingKey {
             case promptTokens = "prompt_tokens"

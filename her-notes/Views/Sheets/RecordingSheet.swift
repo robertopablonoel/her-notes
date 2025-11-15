@@ -12,7 +12,7 @@ struct RecordingSheet: View {
     @Environment(\.dismiss) var dismiss
     @ObservedObject var themeManager = ThemeManager.shared
 
-    let onComplete: (URL, String) -> Void
+    let onComplete: (URL, String, TimeInterval) -> Void
 
     var body: some View {
         VStack(spacing: 0) {
@@ -201,6 +201,9 @@ struct RecordingSheet: View {
 
         print("🟠 Recording URL: \(url)")
 
+        let duration = viewModel.recordingDuration
+        print("🟠 Recording duration: \(duration) seconds (\(Int(duration) / 60) min, \(Int(duration) % 60) sec)")
+
         // Auto-generate title with current date/time
         let formatter = DateFormatter()
         formatter.dateStyle = .medium
@@ -209,14 +212,14 @@ struct RecordingSheet: View {
 
         print("🟠 Generated title: \(title)")
         print("🟠 Calling onComplete callback...")
-        onComplete(url, title)
+        onComplete(url, title, duration)
         print("🟠 Dismissing RecordingSheet...")
         dismiss()
     }
 }
 
 #Preview {
-    RecordingSheet { url, title in
-        print("Recording saved: \(title) at \(url)")
+    RecordingSheet { url, title, duration in
+        print("Recording saved: \(title) at \(url) with duration \(duration)s")
     }
 }
