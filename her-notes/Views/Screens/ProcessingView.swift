@@ -14,6 +14,9 @@ struct ProcessingView: View {
     @Environment(\.dismiss) var dismiss
 
     init(minute: Minute, audioFileURL: URL? = nil) {
+        print("🟢 ProcessingView init called")
+        print("🟢 Minute ID: \(minute.id), Title: \(minute.title)")
+        print("🟢 Minute audioUrl: \(String(describing: minute.audioUrl))")
         self.minute = minute
         self.audioFileURL = audioFileURL
         _viewModel = State(initialValue: ProcessingViewModel(minute: minute))
@@ -21,6 +24,12 @@ struct ProcessingView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            // Debug - always visible
+            Text("PROCESSING VIEW LOADED")
+                .foregroundColor(.red)
+                .font(.system(size: 20, weight: .bold))
+                .padding()
+
             // Header
             HStack {
                 Spacer()
@@ -139,10 +148,17 @@ struct ProcessingView: View {
         }
         .background(Color.backgroundSecondary)
         .task {
+            print("🔵 ProcessingView .task started")
+            print("🔵 audioFileURL param: \(String(describing: audioFileURL))")
+            print("🔵 minute.audioUrl: \(String(describing: minute.audioUrl))")
+
             // Use provided audioFileURL or fall back to minute's audioUrl
             let audioURL = audioFileURL ?? minute.audioUrl
             if let audioURL = audioURL {
+                print("🔵 Starting processing with URL: \(audioURL)")
                 await viewModel.startProcessing(audioFileURL: audioURL)
+            } else {
+                print("🔴 ERROR: No audio URL found!")
             }
         }
     }

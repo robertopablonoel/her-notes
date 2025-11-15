@@ -19,7 +19,7 @@ final class Minute {
     var processingProgress: ProcessingProgress?
     var notes: Notes?
     var transcript: Transcript?
-    var tags: [String]
+    @Transient var tags: [String] = []
     var metadata: MinuteMetadata
 
     @Relationship(deleteRule: .cascade) var chatMessages: [ChatMessage] = []

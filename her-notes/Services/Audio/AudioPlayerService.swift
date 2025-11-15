@@ -52,9 +52,14 @@ final class AudioPlayerService: NSObject, ObservableObject {
     }
 
     deinit {
-        Task { @MainActor in
-            cleanup()
+        // Cleanup synchronously - don't access @Published properties
+        if let timeObserver = timeObserver {
+            player?.removeTimeObserver(timeObserver)
         }
+        statusObserver?.invalidate()
+        rateObserver?.invalidate()
+        player?.pause()
+        player = nil
     }
 
     // MARK: - Audio Session Configuration

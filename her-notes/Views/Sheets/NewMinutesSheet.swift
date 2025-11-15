@@ -6,14 +6,19 @@
 //
 
 import SwiftUI
+import SwiftData
+
+// Wrapper to make String ID Identifiable for fullScreenCover
+struct ProcessingMinuteId: Identifiable {
+    let id: String
+}
 
 struct NewMinutesSheet: View {
     @Environment(\.dismiss) var dismiss
     @ObservedObject var themeManager = ThemeManager.shared
     @State private var showRecordingSheet = false
     @State private var showFileImporter = false
-    @State private var showProcessingSheet = false
-    @State private var processingMinute: Minute?
+    @State private var processingMinuteId: ProcessingMinuteId?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -93,19 +98,21 @@ struct NewMinutesSheet: View {
         ) { result in
             handleFileImport(result: result)
         }
-        .sheet(isPresented: $showProcessingSheet) {
-            if let minute = processingMinute {
-                ProcessingView(minute: minute)
-                    .onDisappear {
-                        // Dismiss the parent sheet after processing completes
-                        dismiss()
-                    }
-            }
+        .fullScreenCover(item: $processingMinuteId) { minuteIdWrapper in
+            ProcessingViewWrapper(minuteId: minuteIdWrapper.id)
+                .onDisappear {
+                    // Dismiss the parent sheet after processing completes
+                    dismiss()
+                }
         }
     }
 
     // MARK: - Actions
     private func handleRecordingComplete(url: URL, title: String) async {
+        print("🟡 handleRecordingComplete called")
+        print("🟡 URL: \(url)")
+        print("🟡 Title: \(title)")
+
         // Create a new minute with the recording
         let minute = Minute(
             title: title,
@@ -118,15 +125,21 @@ struct NewMinutesSheet: View {
             )
         )
 
+        print("🟡 Created minute with ID: \(minute.id)")
+
         // Save to database
         do {
             try StorageService.shared.saveMinute(minute)
+            print("🟡 Minute saved successfully")
 
-            // Show processing view
-            processingMinute = minute
-            showProcessingSheet = true
+            // Show processing view - ensure on main thread
+            await MainActor.run {
+                processingMinuteId = ProcessingMinuteId(id: minute.id)
+                print("🟡 Set processingMinuteId: \(minute.id)")
+                print("🟡 This will automatically trigger fullScreenCover")
+            }
         } catch {
-            print("Failed to save minute: \(error)")
+            print("🔴 Failed to save minute: \(error)")
         }
     }
 
@@ -153,9 +166,10 @@ struct NewMinutesSheet: View {
 
                     try StorageService.shared.saveMinute(minute)
 
-                    // Show processing view
-                    processingMinute = minute
-                    showProcessingSheet = true
+                    // Show processing view - ensure on main thread
+                    await MainActor.run {
+                        processingMinuteId = ProcessingMinuteId(id: minute.id)
+                    }
                 } catch {
                     print("Failed to import file: \(error)")
                 }
@@ -230,6 +244,32 @@ struct OptionButtonView: View {
             .background(Color.backgroundSecondary)
             .cornerRadius(BorderRadius.lg)
         }
+    }
+}
+
+// Wrapper to fetch minute by ID
+struct ProcessingViewWrapper: View {
+    let minuteId: String
+    @Environment(\.modelContext) private var modelContext
+
+    var body: some View {
+        if let minute = fetchMinute() {
+            ProcessingView(minute: minute)
+        } else {
+            VStack {
+                Text("Loading...")
+                    .foregroundColor(.textSecondary)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color.background)
+        }
+    }
+
+    private func fetchMinute() -> Minute? {
+        let fetchDescriptor = FetchDescriptor<Minute>(
+            predicate: #Predicate { $0.id == minuteId }
+        )
+        return try? modelContext.fetch(fetchDescriptor).first
     }
 }
 

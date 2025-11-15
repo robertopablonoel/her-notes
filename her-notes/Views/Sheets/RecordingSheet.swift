@@ -9,8 +9,6 @@ import SwiftUI
 
 struct RecordingSheet: View {
     @State private var viewModel = RecordingViewModel()
-    @State private var showingSaveDialog = false
-    @State private var recordingTitle = ""
     @Environment(\.dismiss) var dismiss
     @ObservedObject var themeManager = ThemeManager.shared
 
@@ -133,7 +131,7 @@ struct RecordingSheet: View {
                 // Save Button (only when paused/stopped)
                 if viewModel.recordingState == .paused || viewModel.recordingState == .stopped {
                     Button(action: {
-                        showingSaveDialog = true
+                        handleSave()
                     }) {
                         Text("Transcribe & Summarize")
                             .font(.system(size: 17, weight: .semibold))
@@ -158,21 +156,6 @@ struct RecordingSheet: View {
             .padding(.bottom, Spacing.xl)
         }
         .background(Color.background)
-        .alert("Save Recording", isPresented: $showingSaveDialog) {
-            TextField("Recording title", text: $recordingTitle)
-            Button("Cancel", role: .cancel) {
-                recordingTitle = ""
-            }
-            Button("Save") {
-                if let url = viewModel.recordingURL {
-                    let title = recordingTitle.isEmpty ? "Recording \(Date().formatted(date: .abbreviated, time: .shortened))" : recordingTitle
-                    onComplete(url, title)
-                    dismiss()
-                }
-            }
-        } message: {
-            Text("Enter a title for this recording")
-        }
         .task {
             // Auto-start recording if we have permission
             if viewModel.hasPermission && viewModel.recordingState == .idle {
@@ -207,6 +190,28 @@ struct RecordingSheet: View {
                 await viewModel.startRecording()
             }
         }
+    }
+
+    private func handleSave() {
+        print("🟠 RecordingSheet handleSave called")
+        guard let url = viewModel.recordingURL else {
+            print("🔴 ERROR: No recording URL!")
+            return
+        }
+
+        print("🟠 Recording URL: \(url)")
+
+        // Auto-generate title with current date/time
+        let formatter = DateFormatter()
+        formatter.dateStyle = .medium
+        formatter.timeStyle = .short
+        let title = "Recording \(formatter.string(from: Date()))"
+
+        print("🟠 Generated title: \(title)")
+        print("🟠 Calling onComplete callback...")
+        onComplete(url, title)
+        print("🟠 Dismissing RecordingSheet...")
+        dismiss()
     }
 }
 
