@@ -43,7 +43,7 @@ final class ChatViewModel {
     // MARK: - Data Loading
     func loadMessages() async {
         do {
-            messages = try storageService.fetchChatMessages(for: minute)
+            messages = try storageService.fetchChatMessages(for: minute.id)
             if messages.isEmpty {
                 await generateSuggestedActions()
             }
